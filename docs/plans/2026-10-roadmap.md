@@ -16,9 +16,11 @@ Decyzje właściciela produktu (2026-10-14):
 - landing jako osobna aplikacja `landing/`;
 - umowy B2B: forma dokumentowa (akceptacja z audytem: hash, IP, czas, user-agent); e-podpis później, po konsultacji prawnej;
 - organizacja z landingu startuje od razu w statusie `TRIAL` (bez ręcznej akceptacji);
-- repozytorium git jeszcze nie jest zakładane.
+- repozytorium git: od 2026-10-14 `git@github.com:fullstag/group-admin.git` (prywatne), gałąź `main`.
 
-## Zasady pracy (bez gita!)
+## Zasady pracy
+
+0. **Git**: sesje NIE robią commitów, pushy, zmian gałęzi ani `git stash/reset/checkout`. Commity robi koordynator po weryfikacji raportu. `git status` i `git diff` są dozwolone i zalecane przed raportem. Nowe pliki generowane/lokalne dopisz do `.gitignore` i zgłoś w raporcie.
 
 1. **Edytuj tylko pliki ze swojej strefy własności** (tabela niżej). Plik wspólny edytuj minimalnie, tuż przed edycją przeczytaj go ponownie, nie przeformatowuj, nie przenoś kodu innych.
 2. **Nowe modele w nowych plikach** `admin/backend/models/<feature>.py` (+ jedna linia importu w `models/__init__.py`). Nie dopisuj nowych klas do `models/workforce.py`.
