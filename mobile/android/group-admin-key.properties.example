@@ -1,0 +1,6 @@
+# Skopiuj ten plik jako android/group-admin-key.properties (NIE commituj go)
+# i uzupełnij danymi osobnego keystore'a projektu Group Admin.
+storePassword=TU_WPISZ_HASLO_DO_KEYSTORE
+keyPassword=TU_WPISZ_HASLO_DO_KLUCZA
+keyAlias=TU_WPISZ_ALIAS_KLUCZA
+storeFile=/Users/loockas/Documents/GroupAdmin.keystore

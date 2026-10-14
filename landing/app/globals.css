@@ -1,0 +1,168 @@
+@import "tailwindcss";
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: ui-serif, "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-brass: var(--brass);
+  --color-ink: var(--ink);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.004 85);
+  --foreground: oklch(0.2 0.02 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 265);
+  /* Granat "frakowy" jako kolor główny, mosiądz jako akcent (sekcja dęta). */
+  --ink: oklch(0.24 0.045 265);
+  --primary: oklch(0.3 0.06 265);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.95 0.01 85);
+  --secondary-foreground: oklch(0.3 0.06 265);
+  --muted: oklch(0.95 0.008 85);
+  --muted-foreground: oklch(0.45 0.02 265);
+  --accent: oklch(0.94 0.03 85);
+  --accent-foreground: oklch(0.25 0.04 265);
+  --brass: oklch(0.72 0.12 75);
+  --destructive: oklch(0.55 0.22 27);
+  --border: oklch(0.9 0.01 85);
+  --input: oklch(0.86 0.01 85);
+  --ring: oklch(0.5 0.12 265);
+}
+
+* {
+  border-color: var(--border);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* Pięciolinia jako subtelne tło sekcji. */
+.staff-lines {
+  background-image: linear-gradient(
+    to bottom,
+    currentColor 0 1px,
+    transparent 1px 12px,
+    currentColor 12px 13px,
+    transparent 13px 24px,
+    currentColor 24px 25px,
+    transparent 25px 36px,
+    currentColor 36px 37px,
+    transparent 37px 48px,
+    currentColor 48px 49px,
+    transparent 49px
+  );
+  background-size: 100% 112px;
+  background-position: 0 24px;
+  mask-image: linear-gradient(to right, transparent, black 25%, black 75%, transparent);
+}
+
+/* Treść umowy: typografia do czytania na ekranie i do druku. */
+.document-prose {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+  color: var(--foreground);
+  overflow-wrap: anywhere;
+}
+.document-prose > * + * {
+  margin-top: 1em;
+}
+.document-prose h1,
+.document-prose h2,
+.document-prose h3,
+.document-prose h4 {
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  margin-top: 1.75em;
+}
+.document-prose h1 { font-size: 1.6em; }
+.document-prose h2 { font-size: 1.3em; }
+.document-prose h3 { font-size: 1.12em; }
+.document-prose > :first-child { margin-top: 0; }
+.document-prose ul,
+.document-prose ol {
+  padding-left: 1.5em;
+}
+.document-prose ul { list-style: disc; }
+.document-prose ol { list-style: decimal; }
+.document-prose li + li { margin-top: 0.35em; }
+.document-prose a {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.document-prose a:not([href]) {
+  color: inherit;
+  text-decoration: none;
+}
+.document-prose blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1em;
+  color: var(--muted-foreground);
+}
+.document-prose hr { border-top: 1px solid var(--border); }
+.document-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-family: var(--font-sans);
+  font-size: 0.9em;
+}
+.document-prose th,
+.document-prose td {
+  border: 1px solid var(--border);
+  padding: 0.5em 0.75em;
+  text-align: left;
+  vertical-align: top;
+}
+.document-prose th { background: var(--muted); font-weight: 600; }
+
+@media print {
+  @page { margin: 18mm 16mm; }
+  body { background: white; }
+  .document-prose { font-size: 11pt; line-height: 1.55; }
+  .document-prose h1, .document-prose h2, .document-prose h3 { break-after: avoid; }
+  .document-prose tr, .document-prose li { break-inside: avoid; }
+  .document-prose table { display: table; overflow: visible; }
+}

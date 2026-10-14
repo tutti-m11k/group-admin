@@ -1,0 +1,1063 @@
+:root {
+  --primary-color: #2563eb; /* Professional Corporate Royal Blue */
+  --primary-hover: #1d4ed8;
+  --secondary-color: #0f172a; /* Slate Dark */
+  --accent-blue: #3b82f6;
+  --accent-pink: #6366f1; /* akcent wydarzeń koncertowych (indygo) */
+  --background-start: #f8fafc;
+  --background-end: #f1f5f9;
+  --foreground: #0f172a;
+  --card-bg: rgba(255, 255, 255, 0.95);
+  --card-border: #e2e8f0;
+  --success: #10b981;
+  --error: #ef4444;
+  --warning: #f59e0b;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-md: 0 4px 16px 0 rgba(15, 23, 42, 0.06);
+  --glass-bg: rgba(255, 255, 255, 0.95);
+}
+
+[data-theme='dark'] {
+  --primary-color: #3b82f6;
+  --primary-hover: #60a5fa;
+  --secondary-color: #1e293b;
+  --background-start: #0b0f19;
+  --background-end: #0f172a;
+  --foreground: #f8fafc;
+  --card-bg: rgba(17, 24, 39, 0.9);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --glass-bg: rgba(15, 23, 42, 0.9);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Form controls default to a content-based minimum size that ignores
+   flex-shrink, so an <input> next to a button in a flex row (e.g. a
+   "URL or choose file" picker) refuses to shrink and forces the row to
+   overflow on narrow screens. */
+input, select, textarea {
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+  width: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Inter', sans-serif;
+  color: var(--foreground);
+  background: var(--background-start);
+  -webkit-font-smoothing: antialiased;
+}
+
+.logo-stylized {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1e40af, #2563eb);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1.05rem;
+  letter-spacing: -0.5px;
+  color: white;
+  position: relative;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+  user-select: none;
+}
+
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(1, 22, 39, 0.58);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.btn {
+  min-height: 38px;
+  padding: 0.6rem 1.15rem;
+  border-radius: 40px; /* Pill shaped */
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center; /* Center text by default */
+  gap: 0.45rem;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.35);
+  filter: brightness(1.1);
+}
+
+.btn-accent {
+  background: var(--card-bg);
+  color: var(--foreground);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--shadow-md);
+}
+
+.btn-accent:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.btn-group {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+/* Cancel/submit-style button rows (e.g. modal footers) use flex: 1 / flex: 2
+   ratios that assume the row is wide enough — on mobile a longer label
+   (e.g. "Zapisz Zmiany w Quizie") can't shrink below its own text width and
+   gets clipped. Stack them instead. This is overridden by the more specific
+   `.page-header .btn-group` rule below for header action rows, which have
+   shorter labels and read better as a 2-up grid. */
+@media (max-width: 768px) {
+  .btn-group {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn-group > * {
+    flex: 1 1 auto !important;
+    width: 100%;
+  }
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0;
+  padding: 1.5rem 2rem;
+  width: 100%;
+}
+
+/* Sidebar Layout Fixes */
+.sidebar-layout {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+}
+
+.main-content {
+  flex: 1;
+  margin-left: 252px;
+  min-height: 100vh;
+  padding-bottom: 2rem;
+  width: calc(100% - 252px);
+  transition: margin-left 0.3s ease;
+}
+
+@media (max-width: 1024px) {
+  .main-content {
+    margin-left: 0;
+    width: 100%;
+    padding-top: 60px;
+  }
+}
+
+/* Visibility Utilities */
+.mobile-only { display: none; }
+.desktop-only { display: block; }
+
+@media (max-width: 768px) {
+  .mobile-only { display: block; }
+  .desktop-only { display: none; }
+}
+
+/* Calendar Navigation Responsive */
+.calendar-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 768px) {
+  .calendar-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.85rem;
+    padding: 0.85rem;
+  }
+  
+  .calendar-nav > div {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .calendar-nav h2 {
+    font-size: 1.1rem !important;
+    order: -1; /* Title first */
+    text-align: center;
+    width: 100%;
+  }
+}
+
+.table-container {
+  overflow: visible; /* Prevent forced horizontal scrollbars */
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  width: 100%;
+}
+
+.table-row-hover:hover {
+  background: rgba(0, 0, 0, 0.015);
+}
+
+.data-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.data-pagination__summary {
+  font-size: 0.82rem;
+  font-weight: 650;
+  opacity: 0.58;
+}
+
+.data-pagination__controls,
+.data-pagination__pages {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.data-pagination__button {
+  min-height: 32px;
+  padding: 0.35rem 0.7rem;
+  background: rgba(0, 0, 0, 0.04);
+}
+
+.data-pagination__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.35;
+}
+
+.data-pagination__page {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 750;
+}
+
+.data-pagination__page.is-active {
+  background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
+}
+
+.data-pagination__ellipsis {
+  padding: 0 0.15rem;
+  opacity: 0.45;
+}
+
+.facility-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(1, 22, 39, 0.5);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.facility-drawer {
+  width: min(680px, 100%);
+  height: 100%;
+  border-radius: 24px 0 0 24px;
+  border-right: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: facility-drawer-in 180ms ease-out;
+}
+
+@keyframes facility-drawer-in {
+  from { transform: translateX(28px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.facility-drawer__header {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem 1.5rem 0.9rem;
+}
+
+.facility-drawer__eyebrow {
+  margin-bottom: 0.25rem;
+  color: var(--secondary-color);
+  font-size: 0.72rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.facility-drawer__title {
+  font-size: 1.45rem;
+  line-height: 1.2;
+}
+
+.facility-drawer__subtitle,
+.facility-drawer__muted {
+  margin-top: 0.3rem;
+  font-size: 0.84rem;
+  opacity: 0.58;
+}
+
+.facility-drawer__close {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.05);
+  color: inherit;
+  cursor: pointer;
+  font-size: 1.45rem;
+}
+
+.facility-drawer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  padding: 0 1.5rem 1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.facility-drawer__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1.1rem 1.5rem 1.5rem;
+}
+
+.facility-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.facility-summary-card {
+  min-width: 0;
+  padding: 0.8rem;
+  border: 1px solid rgba(37, 99, 235, 0.13);
+  border-radius: 14px;
+  background: rgba(37, 99, 235, 0.055);
+}
+
+.facility-summary-card span,
+.facility-billing-summary span {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 750;
+  opacity: 0.52;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.facility-summary-card strong {
+  display: block;
+  font-size: 1.25rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.facility-summary-card__small {
+  font-size: 0.86rem !important;
+  white-space: nowrap;
+}
+
+.facility-drawer__section {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.facility-drawer__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.facility-drawer__section-heading h3 {
+  font-size: 0.95rem;
+}
+
+.facility-drawer__section-heading a,
+.facility-drawer__section-heading button {
+  border: 0;
+  background: none;
+  color: var(--secondary-color);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.facility-details-list,
+.facility-billing-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.7rem 1rem;
+}
+
+.facility-details-list div {
+  min-width: 0;
+}
+
+.facility-details-list dt {
+  margin-bottom: 0.15rem;
+  font-size: 0.7rem;
+  font-weight: 750;
+  opacity: 0.5;
+}
+
+.facility-details-list dd {
+  overflow-wrap: anywhere;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.facility-billing-summary > div {
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.025);
+}
+
+.facility-billing-summary strong {
+  font-size: 0.88rem;
+}
+
+.facility-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.facility-timeline__item {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0.8rem;
+  align-items: baseline;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.facility-timeline__item:last-child {
+  border-bottom: 0;
+}
+
+.facility-timeline__item time {
+  font-size: 0.76rem;
+  opacity: 0.55;
+}
+
+.facility-timeline__item strong {
+  font-size: 0.87rem;
+}
+
+.facility-note-preview {
+  padding: 0.65rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.facility-note-preview:last-child {
+  border-bottom: 0;
+}
+
+.facility-note-preview p {
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.facility-note-preview span {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  opacity: 0.5;
+}
+
+.facility-drawer__footer {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.8rem 1.5rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+@media (max-width: 768px) {
+  .data-pagination {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .data-pagination__controls {
+    justify-content: space-between;
+  }
+
+  .data-pagination__pages {
+    display: none;
+  }
+
+  .facility-drawer {
+    border-radius: 0;
+  }
+
+  .facility-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facility-drawer__actions .btn {
+    flex: 1 1 calc(50% - 0.55rem);
+  }
+
+  .facility-timeline__item {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+/* Custom Tooltip */
+.has-tooltip {
+  position: relative;
+  cursor: help;
+  display: inline-block;
+  border-bottom: 1px dashed rgba(0,0,0,0.2);
+}
+
+.tooltip-box {
+  position: absolute;
+  bottom: 120%;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(1, 22, 39, 0.9);
+  color: white;
+  padding: 0.5rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 100;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  backdrop-filter: blur(5px);
+}
+
+.tooltip-box::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -5px;
+  border-width: 5px;
+  border-style: solid;
+  border-color: rgba(1, 22, 39, 0.9) transparent transparent transparent;
+}
+
+.has-tooltip:hover .tooltip-box {
+  opacity: 1;
+  visibility: visible;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Tooltips rely on :hover, which touch screens don't have — drop them on mobile
+   so the (invisible but layout-occupying) tooltip box can't push the page into
+   horizontal scroll near screen edges. */
+@media (max-width: 768px) {
+  .tooltip-box {
+    display: none;
+  }
+}
+
+/* Force any grid onto a single column on mobile, even when its
+   grid-template-columns is set inline (e.g. explicit multi-column form rows
+   that don't use auto-fit/minmax and so can't shrink on their own). */
+@media (max-width: 768px) {
+  .stack-mobile {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* Responsive Table (Cards on Mobile) */
+@media (max-width: 768px) {
+  .responsive-table thead {
+    display: none; /* Hide headers on mobile */
+  }
+
+  .responsive-table, 
+  .responsive-table tbody, 
+  .responsive-table tr, 
+  .responsive-table td {
+    display: block;
+    width: 100% !important;
+  }
+
+  .responsive-table tr {
+    margin-bottom: 0.85rem;
+    padding: 0.75rem;
+    background: var(--card-bg);
+    border-radius: var(--radius-md);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+  }
+
+  .responsive-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.55rem 0 !important;
+    text-align: left !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+    /* Long unbroken values (emails, URLs) must actually be allowed to break —
+       plain `break-word` doesn't shrink a flex item's min-content size, so it
+       still overflows the row; `anywhere` does. */
+    min-width: 0;
+    overflow-wrap: anywhere !important;
+  }
+
+  .responsive-table td:last-child {
+    border-bottom: none !important;
+    margin-top: 0.5rem;
+    justify-content: flex-end;
+  }
+
+  .responsive-table td::before {
+    content: attr(data-label);
+    font-weight: 700;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    opacity: 0.5;
+    margin-right: 1rem;
+  }
+
+  /* Inline cells for small data points like counts */
+  .responsive-table td.inline-mobile {
+    display: inline-flex;
+    width: 50% !important;
+    border-bottom: none !important;
+    padding-left: 0.5rem !important;
+    padding-right: 0.5rem !important;
+  }
+  
+  .responsive-table td.inline-mobile:first-of-type {
+    padding-left: 0 !important;
+  }
+
+  .responsive-table td.inline-mobile-last {
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+  }
+}
+
+/* Page Header Responsive */
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 1.25rem;
+  }
+
+  .page-header .btn-group {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.65rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.75rem !important;
+    line-height: 1.2;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-header .btn-group {
+    grid-template-columns: 1fr;
+  }
+}
+
+.no-wrap {
+  white-space: nowrap;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  color: var(--foreground);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  opacity: 0.7;
+}
+
+.nav-link:hover {
+  background: rgba(37, 99, 235, 0.08);
+  opacity: 1;
+  color: var(--primary-color);
+  transform: translateX(4px);
+}
+
+.nav-link.active {
+  background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+  color: white;
+  opacity: 1;
+  box-shadow: 0 4px 15px rgba(37, 99, 235, 0.25);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 1.5rem 1rem;
+  }
+}
+
+.field {
+  width: 100%;
+}
+
+.field > label {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-size: 0.76rem;
+  font-weight: 700;
+  opacity: 0.68;
+}
+
+.field input {
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem;
+  font-size: 0.92rem;
+  background: white; /* Increased contrast from rgba(255, 255, 255, 0.5) */
+  border: 1px solid rgba(0, 0, 0, 0.12); /* Slightly darker border */
+  border-radius: var(--radius-sm);
+  color: inherit;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.field input:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+  background: white;
+}
+
+.field textarea {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  font-size: 0.92rem;
+  background: white; /* Increased contrast */
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  font-family: inherit;
+  transition: all 0.2s ease;
+  resize: vertical;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+/* Native <select> — use CustomSelect (components/ui/CustomSelect.tsx) instead where possible.
+   This exists only for the rare case a native select is unavoidable. */
+.field select {
+  width: 100%;
+  height: 44px;
+  padding: 0 2.25rem 0 1rem;
+  font-size: 0.92rem;
+  background-color: white;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm);
+  color: inherit;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2300bcd4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 15px) center;
+}
+
+.field select:focus {
+  outline: none;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* Legacy form groups share the same compact admin controls while screens are
+   gradually moved to the common .field markup. */
+.form-group > label {
+  display: block;
+  margin-bottom: 0.3rem !important;
+  font-size: 0.74rem !important;
+}
+
+.form-group > input,
+.form-group > select {
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm);
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.form-group > textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm);
+  background: white;
+  color: inherit;
+  font: inherit;
+  font-size: 0.92rem;
+  resize: vertical;
+}
+
+.form-group > input:focus,
+.form-group > textarea:focus,
+.form-group > select:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+}
+
+/* Compact variant for dense rows (asset lists, inline filters within cards) —
+   same visual language as .field, just shorter. Add alongside "field", e.g. className="field field-compact" */
+.field-compact input,
+.field-compact select {
+  height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+  font-size: 0.84rem;
+}
+
+.field-compact select {
+  padding-right: 2.25rem;
+  background-size: 16px;
+  background-position: calc(100% - 12px) center;
+}
+
+/* Button that behaves like a .field input but opens a picker (e.g. "choose from library")
+   instead of accepting free text — same box, border and focus language as .field input. */
+.field-picker {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  font-family: inherit;
+  background: white;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.field-picker:hover {
+  border-color: rgba(37, 99, 235, 0.4);
+}
+
+.field-picker:focus-visible {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+}
+
+/* Reusable "glass pill" search bar (page-level search above tables) */
+.search-bar {
+  display: flex;
+  padding: 0.5rem;
+  border-radius: 50px;
+  max-width: 600px;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.search-bar input {
+  flex: 1;
+  border: none;
+  background: transparent;
+  padding: 0 1.5rem;
+  font-size: 0.95rem;
+  outline: none;
+}
+
+::placeholder {
+  color: var(--foreground);
+  opacity: 0.35;
+  font-family: inherit;
+}
+
+/* Premium Date/Time Inputs */
+.field input[type="date"],
+.field input[type="time"] {
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2300bcd4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='4' width='18' height='18' rx='2' ry='2'%3E%3C/rect%3E%3Cline x1='16' y1='2' x2='16' y2='6'%3E%3C/line%3E%3Cline x1='8' y1='2' x2='8' y2='6'%3E%3C/line%3E%3Cline x1='3' y1='10' x2='21' y2='10'%3E%3C/line%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 15px) center;
+  padding-right: 45px !important;
+}
+
+.field input[type="time"] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2300bcd4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'%3E%3C/circle%3E%3Cpolyline points='12 6 12 12 16 14'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Ukryj domyślne ikony kalendarza i zegara w przeglądarkach Webkit */
+.field input[type="date"]::-webkit-calendar-picker-indicator,
+.field input[type="time"]::-webkit-calendar-picker-indicator {
+  opacity: 0;
+  display: block;
+  background: transparent;
+  position: absolute;
+  right: 0;
+  width: 40px;
+  height: 100%;
+  cursor: pointer;
+}
+
+
+.dashboard-grid {
+  display: grid; 
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); 
+  gap: 2.5rem; 
+  flex: 1;
+}
+
+@media (max-width: 480px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .glass {
+    padding: 1.5rem !important;
+  }
+}
+
+.grid-stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+@media (max-width: 768px) {
+  .grid-stack {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Base Form Input Styling */
+.input {
+  width: 100%;
+  height: 44px;
+  padding: 0 1rem;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: #ffffff;
+  border: 1.5px solid rgba(0, 0, 0, 0.15);
+  border-radius: 12px;
+  color: var(--foreground);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+}
+
+.input:hover {
+  border-color: var(--primary-color);
+}
+
+.input:focus {
+  outline: none;
+  border-color: var(--primary-color) !important;
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.18);
+  background: #ffffff;
+}
+
+textarea.input {
+  height: auto;
+  min-height: 76px;
+  padding: 0.65rem 1rem;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+select.input {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.5rem;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%2300bcd4' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: calc(100% - 15px) center;
+}

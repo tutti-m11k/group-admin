@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Debug-only: allows plain HTTP to the local dev backend (Docker on the
+  developer's machine) so a phone on the same Wi-Fi can reach it during
+  testing. This file is NOT included in release builds — prod/dev use
+  HTTPS and are unaffected. If your machine's LAN IP changes, update
+  AppConfig.customLocalBaseUrl and the domain below to match.
+-->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">192.168.18.15</domain>
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">10.0.2.2</domain>
+    </domain-config>
+</network-security-config>

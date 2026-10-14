@@ -1,0 +1,11 @@
+// Universal Links dla zaproszeń (https://<domena>/zaproszenie/{token}).
+// Domenę podaj w ios/Flutter/AppLinks.local.xcconfig (poza repo):
+//   APP_LINKS_DOMAIN = app.groupadmin.pl
+// albo zmienną środowiskową: APP_LINKS_DOMAIN=app.groupadmin.pl flutter build ipa
+// Bez domeny aplikacja używa Runner.entitlements (bez associated-domains),
+// więc buildy bez podpisu i bez ustalonej domeny działają jak dotąd.
+#include? "AppLinks.local.xcconfig"
+
+RUNNER_ENTITLEMENTS_KEY = $(APP_LINKS_DOMAIN:default=NONE)
+RUNNER_ENTITLEMENTS_NONE = Runner/Runner.entitlements
+RUNNER_ENTITLEMENTS = $(RUNNER_ENTITLEMENTS_$(RUNNER_ENTITLEMENTS_KEY):default=Runner/RunnerAppLinks.entitlements)

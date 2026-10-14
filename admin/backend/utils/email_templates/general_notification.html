@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>{{ subject }}</title>
+  <style>
+    body {
+      background-color: #faf6f0;
+      font-family: 'Segoe UI', sans-serif;
+      color: #3b3b3b;
+      margin: 0;
+      padding: 40px;
+    }
+    .email-container {
+      max-width: 600px;
+      margin: auto;
+      background-color: #fff;
+      padding: 32px;
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+      border: 1px solid #e5ddd5;
+    }
+    .header {
+      background-color: #ffe8cc;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-size: 22px;
+      font-weight: bold;
+      text-align: center;
+      color: #3e3e3e;
+      margin-bottom: 24px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+    .content {
+      font-size: 16px;
+      line-height: 1.7;
+    }
+    .footer {
+      font-size: 13px;
+      color: #888;
+      text-align: center;
+      margin-top: 40px;
+      padding-top: 16px;
+      border-top: 1px solid #e0dcd7;
+    }
+  </style>
+</head>
+<body>
+  <div class="email-container">
+    <div class="header">{{ subject }}</div>
+    <div class="content">{{ message | escape | replace('\n', '<br>') | safe }}</div>
+    <div class="footer">
+      Wiadomość została wysłana z systemu Group Admin.
+    </div>
+  </div>
+</body>
+</html>

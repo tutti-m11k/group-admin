@@ -1,0 +1,62 @@
+env:
+  contexts:
+    - name: czasmuzyki
+      urls:
+        - "https://czasmuzykiapi-dev.onrender.com"
+      includePaths:
+        - "https://czasmuzykiapi-dev.onrender.com/.*"
+      excludePaths:
+        - "https://czasmuzykiapi-dev.onrender.com/health.*"
+      authentication:
+        method: script
+        parameters:
+          script: "scripts/jwt-auth.js"
+          scriptEngine: "Graal.js"
+          loginUrl: "https://czasmuzykiapi-dev.onrender.com/admin/login"
+          tokenJsonKey: "access_token"
+      users:
+        - name: admin
+          credentials:
+            username: "${ZAP_ADMIN_EMAIL}"
+            password: "${ZAP_ADMIN_PASSWORD}"
+
+  parameters:
+    failOnError: true
+    failOnWarning: false
+
+jobs:
+  - type: script
+    parameters:
+      action: "add"
+      type: "httpsender"
+      engine: "Graal.js"
+      name: "bearer-header"
+      file: "scripts/bearer-header.js"
+
+  - type: openapi
+    parameters:
+      apiUrl: "https://czasmuzykiapi-dev.onrender.com/openapi.json"
+      context: "czasmuzyki"
+
+  # ⬇️ po jednym 'postman' na każdy plik
+  - type: postman
+    parameters:
+      collectionFile: "admin_auth_collection.json"
+
+  - type: activeScan
+    parameters:
+      context: "czasmuzyki"
+      user: "admin"
+      maxRuleDurationInMins: 10
+      maxScanDurationInMins: 35
+      threadPerHost: 4
+
+  - type: report
+    parameters:
+      template: "modern"
+      reportDir: "."
+      reportFile: "zap_report_admin.html"
+
+  - type: passiveScan-wait
+    parameters:
+      maxDuration: 120

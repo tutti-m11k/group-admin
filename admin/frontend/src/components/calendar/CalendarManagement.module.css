@@ -1,0 +1,464 @@
+.workspaceTabs {
+  display: inline-flex;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  margin-bottom: 1.5rem;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.workspaceTab {
+  border: 0;
+  border-radius: 10px;
+  padding: 0.65rem 1.1rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.workspaceTabActive {
+  color: var(--primary-color);
+  background: white;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.templateToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.templateGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.templateCard {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  padding: 1.35rem;
+  background: rgba(255, 255, 255, 0.92);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.templateCard:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 38px rgba(23, 51, 74, 0.1);
+}
+
+.templateCardInactive {
+  opacity: 0.62;
+}
+
+.templateCardHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.roleBadge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.roleEducation {
+  color: var(--primary-color);
+  background: rgba(37, 99, 235, 0.11);
+}
+
+.roleConcert {
+  color: var(--accent-pink);
+  background: rgba(99, 102, 241, 0.12);
+}
+
+.templateDescription {
+  display: -webkit-box;
+  margin: 0.65rem 0 1rem;
+  overflow: hidden;
+  color: rgba(31, 41, 55, 0.65);
+  font-size: 0.86rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.templateMeta {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: auto;
+  margin-bottom: 1rem;
+  color: rgba(31, 41, 55, 0.55);
+  font-size: 0.78rem;
+}
+
+.templateActions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.emptyState {
+  padding: 4rem 1.5rem;
+  text-align: center;
+}
+
+.emptyIcon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1rem;
+  place-items: center;
+  border-radius: 20px;
+  color: var(--primary-color);
+  background: rgba(37, 99, 235, 0.1);
+}
+
+.quickSummary {
+  padding: 1rem;
+  border: 1px solid rgba(37, 99, 235, 0.2);
+  border-radius: 14px;
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.advancedToggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.025);
+  color: inherit;
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.bulkModal {
+  display: flex;
+  width: min(1160px, 96vw);
+  max-height: 92vh;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.98);
+}
+
+.bulkModalHeader,
+.bulkModalFooter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+}
+
+.bulkModalHeader {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.07);
+}
+
+.bulkModalHeader h2 {
+  margin: 0;
+  font-size: 1.3rem;
+  font-weight: 800;
+}
+
+.bulkModalHeader p {
+  margin-top: 0.2rem;
+  color: rgba(31, 41, 55, 0.58);
+  font-size: 0.82rem;
+}
+
+.iconButton,
+.tableIconButton {
+  min-width: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.iconButton {
+  width: 34px;
+  height: 34px;
+  font-size: 1.2rem;
+}
+
+.bulkModalBody {
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow-y: auto;
+}
+
+.bulkSetup {
+  display: grid;
+  grid-template-columns: minmax(260px, 380px) 1fr;
+  gap: 0.75rem;
+  align-items: end;
+}
+
+.templateInlineSummary {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid rgba(37, 99, 235, 0.18);
+  border-radius: 10px;
+  background: rgba(37, 99, 235, 0.055);
+  font-size: 0.8rem;
+}
+
+.templateInlineSummary span {
+  color: rgba(31, 41, 55, 0.58);
+}
+
+.bulkToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.9rem 0 0.65rem;
+}
+
+.bulkToolbar > div,
+.pasteActions,
+.bulkModalFooter > div {
+  display: flex;
+  gap: 0.45rem;
+}
+
+.bulkToolbar :global(.btn) {
+  padding: 0.45rem 0.8rem;
+  font-size: 0.72rem;
+}
+
+.bulkToolbar > span,
+.bulkModalFooter > span {
+  color: rgba(31, 41, 55, 0.58);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.pastePanel {
+  display: grid;
+  grid-template-columns: minmax(220px, 0.7fr) minmax(320px, 1.3fr) auto;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding: 0.8rem;
+  border: 1px solid rgba(30, 136, 229, 0.2);
+  border-radius: 12px;
+  background: rgba(30, 136, 229, 0.055);
+}
+
+.pastePanel p {
+  margin-top: 0.2rem;
+  color: rgba(31, 41, 55, 0.58);
+  font-size: 0.76rem;
+}
+
+.pastePanel textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 8px;
+  background: white;
+  font: 0.8rem/1.35 monospace;
+  resize: vertical;
+}
+
+.pasteActions {
+  flex-direction: column;
+}
+
+.pasteActions :global(.btn) {
+  padding: 0.45rem 0.75rem;
+  font-size: 0.7rem;
+}
+
+.bulkTableWrap {
+  overflow-x: auto;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 12px;
+  background: white;
+}
+
+.bulkTable {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.bulkTable th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 0.5rem;
+  background: #f6f8f9;
+  color: rgba(31, 41, 55, 0.55);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.bulkTable th:first-child { width: 42px; text-align: center; }
+.bulkTable th:nth-child(2) { width: 34%; }
+.bulkTable th:nth-child(3) { width: 20%; }
+.bulkTable th:nth-child(4),
+.bulkTable th:nth-child(5) { width: 14%; }
+.bulkTable th:last-child { width: 90px; }
+
+.bulkTable td {
+  position: relative;
+  padding: 0.38rem 0.35rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.055);
+  vertical-align: top;
+}
+
+.bulkTable tbody tr:first-child td {
+  border-top: 0;
+}
+
+.bulkTable tbody tr:hover td {
+  background: rgba(37, 99, 235, 0.018);
+}
+
+.rowNumber {
+  padding-top: 0.95rem !important;
+  color: rgba(31, 41, 55, 0.42);
+  font-size: 0.76rem;
+  font-weight: 800;
+  text-align: center;
+}
+
+.rowActions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.tableIconButton {
+  width: 32px;
+  height: 38px;
+  font-size: 0.92rem;
+}
+
+.removeButton {
+  color: var(--error);
+  background: rgba(255, 23, 68, 0.07);
+}
+
+.bulkRowError td {
+  background: rgba(255, 23, 68, 0.035);
+}
+
+.rowErrorMessage {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 0;
+  z-index: 3;
+  width: 260px;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  background: #fff0f3;
+  box-shadow: 0 5px 18px rgba(120, 20, 40, 0.15);
+  color: #b0002b;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.bulkModalFooter {
+  border-top: 1px solid rgba(0, 0, 0, 0.07);
+  background: rgba(248, 250, 252, 0.96);
+}
+
+.bulkModalFooter :global(.btn) {
+  padding: 0.6rem 1rem;
+  font-size: 0.76rem;
+}
+
+.bulkModalFooter button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
+}
+
+@media (max-width: 640px) {
+  .workspaceTabs {
+    display: flex;
+    width: 100%;
+  }
+
+  .workspaceTab {
+    flex: 1;
+  }
+
+  .templateGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .bulkModal {
+    width: 100%;
+    max-height: 96vh;
+  }
+
+  .bulkModalHeader,
+  .bulkModalFooter {
+    padding: 0.85rem;
+  }
+
+  .bulkModalHeader p,
+  .bulkModalFooter > span {
+    display: none;
+  }
+
+  .bulkModalBody {
+    padding: 0.75rem;
+  }
+
+  .bulkSetup,
+  .pastePanel {
+    grid-template-columns: 1fr;
+  }
+
+  .templateInlineSummary {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 0.15rem;
+  }
+
+  .bulkToolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .bulkToolbar > div {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  .pasteActions {
+    flex-direction: row;
+  }
+}

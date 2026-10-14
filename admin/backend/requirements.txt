@@ -1,0 +1,28 @@
+fastapi==0.143.0      # Przypięte do wersji z obrazu Docker (Starlette 1.x zmienia app.routes); główna biblioteka do tworzenia API (bazuje na Starlette i Pydantic)
+uvicorn               # ASGI serwer – służy do uruchamiania FastAPI (na produkcji i lokalnie)
+sqlalchemy>=2.0,<2.1  # ORM – przypięte: 2.1 zmienia domyślny sterownik postgresql:// na psycopg3 (mamy psycopg2)
+cryptography>=43,<47  # Szyfrowanie prywatnych danych rozliczeniowych muzyków (Fernet)
+boto3>=1.35,<2       # Prywatny S3-compatible storage dokumentów
+python-jose           # JWT – obsługa tokenów autoryzacyjnych (np. dla logowania)
+pydantic              # Walidacja i serializacja danych (używana we FastAPI do modeli danych)
+python-dotenv         # Wczytywanie zmiennych środowiskowych z pliku `.env`
+bcrypt                # Szyfrowanie haseł (hashowanie i porównywanie)
+aiosmtplib            # Wysyłanie maili asynchronicznie (np. do przypomnienia hasła)
+email-validator       # Walidacja adresów e-mail w modelach Pydantic
+jinja2                # Szablony HTML (np. do tworzenia maili HTML z dynamicznymi danymi)
+psycopg2-binary       # Sterownik do PostgreSQL (potrzebny gdy używasz tej bazy)
+pytest                # Framework do testowania (uruchamianie testów jednostkowych itd.)
+pytest-cov            # Pomiar pokrycia testów
+httpx                 # Klient HTTP – wymagany przez `TestClient` w FastAPI do testów
+alembic               # Migracje bazy danych (tworzenie i zarządzanie schematem bazy)
+python-multipart      # Obsługa uploadu plików w FastAPI
+colorlog              # Kolorowe logi w konsoli (ułatwia debugowanie)
+anyio>=4              # Abstrakcja nad różnymi pętlami zdarzeń asynchronicznych (używane przez FastAPI i Starlette)
+trio>=0.25            # Alternatywna pętla zdarzeń asynchronicznych (używane przez FastAPI i Starlette)
+fpdf2                 # Biblioteka do generowania PDF (używana w eksporcie kalendarza)
+fonttools             # Obsługa czcionek dla fpdf2
+openpyxl              # Odczyt/zapis plików Excel (import/eksport kalendarza)
+google-auth           # Weryfikacja tokenów Google Sign-In po stronie API
+requests              # Transport HTTP używany przez google-auth
+firebase-admin        # Wysyłka powiadomień push FCM (inicjalizowana tylko po konfiguracji credentials)
+pypdf>=5,<7            # Liczba stron PDF nut przy uploadzie (services/workforce/materials.py)

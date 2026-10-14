@@ -1,0 +1,32 @@
+{
+  "name": "group-admin-backoffice",
+  "root": "backoffice",
+  "sourceRoot": "backoffice/app",
+  "projectType": "application",
+  "targets": {
+    "install": {
+      "executor": "nx:run-commands",
+      "options": { "command": "npm ci", "cwd": "backoffice" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": { "command": "npm run build", "cwd": "backoffice" }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "options": { "command": "npm run lint", "cwd": "backoffice" }
+    },
+    "run-local": {
+      "executor": "nx:run-commands",
+      "options": { "command": "npm run dev", "cwd": "backoffice" }
+    },
+    "container-build": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "command": "docker buildx build --network=host --platform linux/amd64 --load -t group-admin-backoffice:local .",
+        "cwd": "backoffice"
+      }
+    }
+  }
+}

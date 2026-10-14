@@ -1,0 +1,46 @@
+{
+  "project_info": {
+    "project_number": "36521225136",
+    "project_id": "shopstag-41ea8",
+    "storage_bucket": "shopstag-41ea8.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:36521225136:android:ef4b064c47e540d0ec4475",
+        "android_client_info": {
+          "package_name": "com.FullStag.GroupAdmin"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "36521225136-oegdbkku2blqvcupeiif55r67f354dnp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCotXk2I6KUXaiujsVS2Unvn448QO95Y9M"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "36521225136-oegdbkku2blqvcupeiif55r67f354dnp.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "36521225136-d83t8jci0ath3poaak8mvg020a55e12n.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.FullStag.GroupAdmin"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

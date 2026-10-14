@@ -1,0 +1,236 @@
+{
+	"info": {
+		"_postman_id": "e721878a-4afa-4ce1-a62c-bfa667a650a5",
+		"name": "Czas Muzyki ZAP",
+		"description": "Kolekcja **Czas Muzyki APP** zawiera wszystkie główne endpointy API wykorzystywane przez aplikację **Czas Muzyki**. Została podzielona na logiczne moduły odpowiadające za autoryzację, zarządzanie użytkownikami, obiektami (facilities), wydarzeniami oraz obsługę konta użytkownika.\n\n#### 📁 Struktura kolekcji:\n\n- **admin-auth** – logowanie admina, reset hasła, zarządzanie kontem admina.\n    \n- **admin-facility** – dodawanie, edycja, pobieranie i usuwanie obiektów (placówek).\n    \n- **admin-user-management** – zarządzanie użytkownikami przez administratora (dodawanie, aktualizacja, usuwanie, lista użytkowników).\n    \n- **calendar_management** – tworzenie i edycja wydarzeń w kalendarzu.\n    \n- **user-auth** – logowanie użytkowników końcowych oraz walidacja kodu placówki i odzyskiwanie hasła.\n    \n- **\\[TO DO\\]** **payment-sevice** - integracje z systemami płatności (imoje, payU, paypal)\n    \n\n#### 📌 Zastosowanie:\n\n- Używana do ręcznego testowania i dokumentowania działania API.\n    \n- Stanowi źródło zapytań, które są następnie duplikowane do kolekcji **testy** w celu napisania przypadków testowych i automatyzacji regresji.\n    \n- Pomaga developerom, testerom oraz innym członkom zespołu szybko zrozumieć strukturę i możliwości API aplikacji.\n    \n\n#### 📄 Dobre praktyki:\n\n- Każdy request powinien zawierać przykład danych w `Body`, `Headers` oraz ewentualne tokeny.\n    \n- Warto dodawać opisy do requestów (np. co robi, kiedy zwraca błąd, czego oczekuje).\n    \n- W przypadku aktualizacji API – najpierw aktualizujemy kolekcję główną, potem synchronizujemy zmiany z kolekcją testową.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "46494219",
+		"_collection_link": "https://lively-star-816617.postman.co/workspace/%C5%81ukasz-Wilczura's-Workspace~ec68157e-cb05-441c-86af-83ada11fb605/collection/46494219-e721878a-4afa-4ce1-a62c-bfa667a650a5?action=share&source=collection_link&creator=46494219"
+	},
+	"item": [
+		{
+			"name": "admin-auth",
+			"item": [
+				{
+					"name": "Login Admin",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"let data = pm.response.json();\r",
+									"pm.environment.set(\"admin_token\", data.access_token);"
+								],
+								"type": "text/javascript",
+								"packages": {}
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"wilq.tester@gmail.com\",\n  \"password\": \"Qwerty12345\"\n}"
+						},
+						"url": {
+							"raw": "https://czasmuzykiapi-dev.onrender.com/admin/login",
+							"protocol": "https",
+							"host": [
+								"czasmuzykiapi-dev",
+								"onrender",
+								"com"
+							],
+							"path": [
+								"admin",
+								"login"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Logout Admin",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "https://czasmuzykiapi-dev.onrender.com/admin/logout",
+							"protocol": "https",
+							"host": [
+								"czasmuzykiapi-dev",
+								"onrender",
+								"com"
+							],
+							"path": [
+								"admin",
+								"logout"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Forgot Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"wilq.tester@gmail.com\"\n}"
+						},
+						"url": {
+							"raw": "https://czasmuzykiapi-dev.onrender.com/admin/forgot-password",
+							"protocol": "https",
+							"host": [
+								"czasmuzykiapi-dev",
+								"onrender",
+								"com"
+							],
+							"path": [
+								"admin",
+								"forgot-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reset Password",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"wilq.tester@gmail.com\",\n  \"code\": \"YCEEQUCD7F3E\",\n  \"new_password\": \"Qwerty12345\"\n}"
+						},
+						"url": {
+							"raw": "https://czasmuzykiapi-dev.onrender.com/admin/reset-password",
+							"protocol": "https",
+							"host": [
+								"czasmuzykiapi-dev",
+								"onrender",
+								"com"
+							],
+							"path": [
+								"admin",
+								"reset-password"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Current Admin",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "https://czasmuzykiapi-dev.onrender.com/admin/me",
+							"protocol": "https",
+							"host": [
+								"czasmuzykiapi-dev",
+								"onrender",
+								"com"
+							],
+							"path": [
+								"admin",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add Admin",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							},
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"email\": \"krzysztof.dziedzinski@artandtech.pl\",\n  \"password\": \"kotek piesek\"\n}"
+						},
+						"url": {
+							"raw": "https://czasmuzykiapi-dev.onrender.com/admin/add-admin",
+							"protocol": "https",
+							"host": [
+								"czasmuzykiapi-dev",
+								"onrender",
+								"com"
+							],
+							"path": [
+								"admin",
+								"add-admin"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Admin",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{admin_token}}"
+							}
+						],
+						"url": {
+							"raw": "https://czasmuzykiapi-dev.onrender.com/admin/admins/2",
+							"protocol": "https",
+							"host": [
+								"czasmuzykiapi-dev",
+								"onrender",
+								"com"
+							],
+							"path": [
+								"admin",
+								"admins",
+								"2"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}

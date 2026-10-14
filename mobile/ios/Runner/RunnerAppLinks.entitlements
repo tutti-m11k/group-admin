@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>aps-environment</key>
+	<string>$(APS_ENVIRONMENT)</string>
+	<!-- Universal Links zaproszeń: https://$(APP_LINKS_DOMAIN)/zaproszenie/{token}.
+	     Używane tylko, gdy APP_LINKS_DOMAIN jest ustawione (ios/Flutter/AppLinks.xcconfig). -->
+	<key>com.apple.developer.associated-domains</key>
+	<array>
+		<string>applinks:$(APP_LINKS_DOMAIN)</string>
+	</array>
+</dict>
+</plist>
