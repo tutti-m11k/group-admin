@@ -6,13 +6,16 @@ from models import Event, EventTemplate, Facility
 from utils.helpers import normalize_facility_code
 from utils.logger import logger
 from .schemas import BulkEventsCreateRequest, EventCreate, EventUpdate
+from .seasons import apply_event_type, get_season, validate_season_event
 
 
 def _validate_event_payload(payload: dict, db: Session) -> None:
     role = payload.get("role")
     facility_code = payload.get("facility_code")
 
-    if role == "education":
+    if payload.get("season_id"):
+        validate_season_event(db, payload, get_season(db, payload["season_id"]))
+    elif role == "education":
         if not facility_code:
             raise HTTPException(status_code=422, detail="Wydarzenie edukacyjne wymaga placówki")
         normalized_code = normalize_facility_code(facility_code)
@@ -27,6 +30,7 @@ def create_event(data: EventCreate, db: Session):
     """Create a calendar event ensuring facility code is normalized."""
     logger.info("Creating event %s", data.title)
     payload = data.model_dump()
+    apply_event_type(payload)
     _validate_event_payload(payload, db)
     event = Event(**payload)
     db.add(event)
@@ -42,19 +46,15 @@ def update_event(event_id: int, data: EventUpdate, db: Session):
         raise HTTPException(status_code=404, detail="Event not found")
     
     updates = data.model_dump(exclude_unset=True)
-    merged_payload = {
-        "role": event.role,
-        "facility_code": event.facility_code,
-        "location": event.location,
-        "event_template_id": event.event_template_id,
-        **updates,
-    }
+    merged_payload = {field: getattr(event, field) for field in EventUpdate.model_fields}
+    merged_payload.update(updates)
+    if "role" in updates and "event_type" not in updates:
+        merged_payload["event_type"] = None
+    apply_event_type(merged_payload)
     _validate_event_payload(merged_payload, db)
-    for validated_field in ("facility_code",):
-        if validated_field in updates:
-            updates[validated_field] = merged_payload[validated_field]
-    for key, value in updates.items():
-        setattr(event, key, value)
+    for key, value in merged_payload.items():
+        if key in updates or value != getattr(event, key):
+            setattr(event, key, value)
 
     db.commit()
     db.refresh(event)

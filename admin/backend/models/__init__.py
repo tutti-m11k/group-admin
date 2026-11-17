@@ -2,7 +2,7 @@
 from .admin import Admin, AdminResetCode
 from .user import User, UserResetCode
 from .facility import Facility, FacilityNote, FacilityInstallment, FacilityDocument
-from .event import Event
+from .event import Event, EventChange, Season
 from .announcement import Announcement
 from .quiz import Quiz
 from .quiz_attempt import QuizAttempt
