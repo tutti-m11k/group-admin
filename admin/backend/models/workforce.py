@@ -43,6 +43,7 @@ class Organization(Base):
     tax_id = Column(String(20), nullable=True)
     address_line = Column(String(255), nullable=True)
     postal_code = Column(String(12), nullable=True)
+    institution_code = Column(String(40), nullable=True, unique=True)  # migracja 20261117_l1, kod logowania pracowników
     created_at = Column(DateTime(timezone=True), nullable=False, default=utcnow)
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 

@@ -74,38 +74,44 @@ Punkt kontrolny pt 11.12: cały scenariusz prezentacji przechodzi na danych demo
 
 Zasada: najpierw na `main` trafia zaślepka z docelową sygnaturą (osobny mały PR), potem implementacja. Druga osoba pisze kod od razu przeciw zaślepce. Nazwy poniżej są propozycją; można je zmienić, jeśli obie strony się zgodzą przed pierwszym użyciem.
 
-### K1. Sekcje, role, pracownicy (Łukasz → Mikołaj), czw 19.11
+Kluczem pracownika we wszystkich kontraktach jest `staff_id` (rekord kartoteki `institution_staff`), nie `user_id`. Kadry dodają pracowników przed aktywacją kont, więc część osób nie ma jeszcze konta w aplikacji. Konto podpina się do kartoteki później (`user_id` dla aplikacji, `admin_id` dla panelu).
 
-- Role orkiestry: `musician`, `section_leader`, `inspector`, `director`, `artistic_director`, `hr`, `librarian`. Jedna osoba może mieć kilka ról. Obecne `owner`, `manager`, `finance` zostają dla części marketplace.
+### K1. Sekcje, role, pracownicy (Łukasz → Mikołaj): GOTOWE 17.11
+
+- Modele: `models/institution.py` (`InstitutionSection`, `StaffMember`, `StaffRole`), kolumna `organizations.institution_code`, migracja `20261117_l1`.
+- Role orkiestry: `musician`, `section_leader`, `inspector`, `director`, `artistic_director`, `hr`, `librarian`. Jedna osoba może mieć kilka ról. Obecne `owner`, `manager` organizacji dają pełny dostęp do instytucji w panelu.
 - `services/institution/api.py`:
-  - `list_sections(db, org_id) -> list[SectionOut]`, gdzie `SectionOut = {id, name, kind: "orchestra" | "office", sort_order, leader_user_id}`;
-  - `section_members(db, org_id, section_id) -> list[MemberOut]`, gdzie `MemberOut = {user_id, full_name, section_id, position_in_section, roles, main_instrument, extra_instruments, employment_type, status, phone, email}`;
-  - `user_roles(db, org_id, user_id) -> set[str]` oraz zależność FastAPI `require_roles(*roles)`.
-- REST: `GET /admin/institution/sections`, `GET /admin/institution/members?section_id=`, `GET /users/institution/me` (moja instytucja, sekcja i role).
-- Seed demo filharmonii z kompletem sekcji i kontami dla każdej z 7 ról.
+  - `list_sections(db, org_id) -> list[SectionOut]`, gdzie `SectionOut = {id, name, kind: "orchestra" | "office", sort_order, staff_count, leader_staff_ids}`;
+  - `section_members(db, org_id, section_id=None, include_inactive=False) -> list[MemberOut]`, gdzie `MemberOut = {staff_id, user_id, admin_id, first_name, last_name, full_name, email, phone, job_type, section_id, section_name, position_in_section, main_instrument, extra_instruments, employment_type, status, photo_url, roles}`;
+  - `staff_for_user(db, user_id)`, `staff_for_admin(db, admin_id, org_id)`, `staff_roles(staff)`, `user_roles(db, org_id, user_id)`, `user_ids_for_staff(db, org_id, staff_ids)`;
+  - w panelu `require_admin_roles(db, admin, org_id, {"inspector", ...})`;
+  - w aplikacji zależności FastAPI `current_staff` i `require_staff_roles("section_leader", ...)`, które zwracają `StaffMember` zalogowanego pracownika.
+- REST panelu (prefiks `/admin/institution/organizations/{org_id}`): `GET`/`PATCH` (kod instytucji), `GET /me` (moje role), `GET`/`POST /sections`, `PATCH`/`DELETE /sections/{id}`, `GET`/`POST /staff`, `GET`/`PATCH /staff/{id}`, `PUT /staff/{id}/accounts` (podpięcie kont, tylko właściciel lub manager).
+- REST aplikacji: `GET /users/institution/me` (instytucja, moja kartoteka, role), `GET /users/institution/sections`, `GET /users/institution/members?section_id=` (kontakty bez danych kadrowych).
+- Seed: `admin/backend/scripts/seed_demo_filharmonia.py` (K5).
 
-### K2. Nieobecności (Łukasz → Mikołaj), zaślepka pt 20.11, całość śr 26.11
+### K2. Nieobecności (Łukasz → Mikołaj): zaślepka GOTOWA 17.11, całość śr 26.11
 
-- `services/absences/api.py`: `absent_user_ids(db, org_id, start, end, section_id=None) -> set[int]`.
+- `services/absences/api.py`: `absent_staff_ids(db, org_id, start, end, section_id=None) -> set[int]`. Zaślepka zwraca pusty zbiór.
 - Zwraca tylko, kto jest nieobecny. Rodzaj nieobecności nigdy nie wychodzi poza moduł kadr.
 
 ### K3. Wydarzenia i składy (Mikołaj → Łukasz), zaślepka wt 24.11, całość pn 30.11
 
 - `services/lineups/api.py`:
   - `events_in_range(db, org_id, start, end) -> list[EventSummary]`, gdzie `EventSummary = {id, title, event_type, starts_at, venue}`;
-  - `event_lineup(db, event_id) -> dict[section_id, LineupSection]`, gdzie `LineupSection = {status: "draft" | "submitted" | "approved" | "published", required, user_ids}`.
+  - `event_lineup(db, event_id) -> dict[section_id, LineupSection]`, gdzie `LineupSection = {status: "draft" | "submitted" | "approved" | "published", required, staff_ids}`.
 - Braki liczymy przy odczycie: wymagane minus osoby ze składu bez nieobecnych (K2) minus przyjęte doangaże. Nie ma osobnej tabeli braków do synchronizacji.
 
-### K4. Powiadomienia do odbiorców (Łukasz → Mikołaj), zaślepka pt 20.11, odbiorcy pt 27.11
+### K4. Powiadomienia do odbiorców (Łukasz → Mikołaj): GOTOWE 17.11 poza `event_id`
 
-- `services/notify/api.py`: `notify(db, org_id, audience, kind, title, body, link=None)`.
-- `audience`: `{"users": [...]}`, `{"section_id": n}`, `{"event_id": n}` (opublikowany skład, przez K3) albo `{"all": True}`.
-- Zaślepka obsługuje `users` i opakowuje istniejące `_create_notification` z `services/workforce/router.py`.
+- `services/notify/api.py`: `notify(db, org_id, audience, kind, title, body, link=None) -> list[Notification]`. Funkcja nie robi commita: powiadomienia zapisują się razem ze zmianą wywołującego.
+- `audience` ma dokładnie jeden klucz: `{"staff_ids": [...]}`, `{"user_ids": [...]}`, `{"section_id": n}`, `{"event_id": n}` (opublikowany skład, przez K3) albo `{"all": True}`. Osoby bez konta w aplikacji są pomijane.
+- `event_id` do czasu K3 zwraca pustą listę i loguje ostrzeżenie. Łukasz podłącza go po dostarczeniu K3.
 - Mikołaj wywołuje `notify` przy zgłoszeniu i publikacji składu, przy zmianie godziny lub sali (MVP-28) i przy nowej wiadomości w czacie.
 
 ### K5. Seed demo (Łukasz, z częścią Mikołaja)
 
-- `admin/backend/scripts/seed_demo_filharmonia.py` należy do Łukasza i jest idempotentny, tak jak `seed_demo_scenarios.py`.
+- `admin/backend/scripts/seed_demo_filharmonia.py` należy do Łukasza i jest idempotentny, tak jak `seed_demo_scenarios.py`. Gotowe 17.11: „Filharmonia Demo” z kodem `FILH-001`, 15 sekcji orkiestry (61 muzyków z pozycjami i instrumentami dodatkowymi), 4 działy biura i konta demo w domenie `filharmonia.demo.groupadmin.pl`: `koncertmistrz@`, `kierownik.wiolonczel@`, `muzyk@` (aplikacja) oraz `dyrektor@`, `dyrektor.artystyczny@`, `inspektor@`, `kadry@`, `biblioteka@` (aplikacja i panel). Hasła jak w pozostałych seedach demo. Uruchomienie: `docker compose exec backend python scripts/seed_demo_filharmonia.py`.
 - W etapie 2 Mikołaj dostarcza `seed_events_and_lineups(db, org)` w swoim module (wydarzenia, program, wymagania, przykładowe składy, nuty), a seed Łukasza ją wywołuje.
 
 ## Strefy kodu

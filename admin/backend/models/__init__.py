@@ -39,3 +39,4 @@ from .workforce import (
 from .invitations import OrganizationInvitation
 from .document_templates import DocumentTemplate, IssuedDocument
 from .platform_sessions import PlatformRefreshToken, PlatformSession
+from .institution import InstitutionSection, StaffMember, StaffRole

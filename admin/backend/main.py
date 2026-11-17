@@ -32,6 +32,7 @@ from services.workforce.invitations import public_router as workforce_public_inv
 from services.platform.router import auth_router as platform_auth_router, router as platform_router
 from services.public_signup.router import router as public_signup_router
 from services.document_templates.router import router as document_templates_router, public_router as public_documents_router
+from services.institution.router import admin_router as institution_admin_router, user_router as institution_user_router
 
 # Inicjalizacja aplikacji
 app = FastAPI()
@@ -138,6 +139,8 @@ app.include_router(platform_router)
 app.include_router(public_signup_router)
 app.include_router(document_templates_router)
 app.include_router(public_documents_router)
+app.include_router(institution_admin_router)
+app.include_router(institution_user_router)
 
 
 # ————— Start serwera —————
