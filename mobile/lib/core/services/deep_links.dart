@@ -15,3 +15,26 @@ String? inviteTokenFromUri(Uri uri) {
   final token = segments[1].trim();
   return token.isEmpty ? null : token;
 }
+
+/// Ekrany pracownika instytucji, które otwierają linki z powiadomień.
+const appLinkTabs = {'schedule', 'lineups', 'chat'};
+
+/// Ścieżka w routerze dla `groupadmin://schedule|lineups|chat[/{id}]`:
+/// bez identyfikatora otwiera zakładkę, z identyfikatorem jej szczegóły.
+/// Zwraca null dla innych linków (zaproszenia obsługuje [inviteTokenFromUri]).
+String? appPathFromUri(Uri uri) {
+  if (uri.scheme != 'groupadmin') return null;
+  final segments = [uri.host, ...uri.pathSegments].where((part) => part.isNotEmpty).toList();
+  if (segments.isEmpty || !appLinkTabs.contains(segments.first)) return null;
+  if (segments.length == 1) return '/dashboard?tab=${segments.first}';
+  final id = int.tryParse(segments[1]);
+  if (segments.length != 2 || id == null || id <= 0) return null;
+  return '/dashboard/${segments.first}/$id';
+}
+
+/// Ścieżka dla dowolnego obsługiwanego linku, także zaproszenia.
+String? routerPathFromUri(Uri uri) {
+  final token = inviteTokenFromUri(uri);
+  if (token != null) return '/invite/${Uri.encodeComponent(token)}';
+  return appPathFromUri(uri);
+}
