@@ -1,10 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import Tooltip from '@/components/ui/Tooltip';
+import type { CalendarEvent } from '@/types/calendar';
+import { eventColor, eventPlace, eventTint, eventTypeLabel, isCancelled, isChanged } from '@/types/calendar';
 
 interface MonthViewProps {
   date: Date;
-  events: any[];
-  onEventClick: (event: any) => void;
+  events: CalendarEvent[];
+  onEventClick: (event: CalendarEvent) => void;
   onDayClick?: (dateStr: string) => void;
 }
 
@@ -12,7 +14,7 @@ const cleanTitle = (title: string) => title.replace(/\s*\([\w-]+\)\s*/, '').trim
 
 export default function MonthView({ date, events, onEventClick, onDayClick }: MonthViewProps) {
   const [isMobile, setIsMobile] = useState(false);
-  const [selectedDayEvents, setSelectedDayEvents] = useState<any[] | null>(null);
+  const [selectedDayEvents, setSelectedDayEvents] = useState<CalendarEvent[] | null>(null);
 
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
@@ -143,11 +145,12 @@ export default function MonthView({ date, events, onEventClick, onDayClick }: Mo
                           width: '6px',
                           height: '6px',
                           borderRadius: '50%',
-                          background: event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)'
+                          background: eventColor(event),
+                          opacity: isCancelled(event) ? 0.35 : 1
                         }}
                       />
                     ) : (
-                      <Tooltip key={event.id} content={`Miejsce: ${event.location || cleanTitle(event.facility_name || event.facility_code)}`}>
+                      <Tooltip key={event.id} content={`${eventTypeLabel(event)}${isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · ${cleanTitle(eventPlace(event))}`}>
                         <div 
                           onClick={(e) => {
                             e.stopPropagation();
@@ -159,9 +162,11 @@ export default function MonthView({ date, events, onEventClick, onDayClick }: Mo
                             fontSize: '0.7rem',
                             fontWeight: 600,
                             cursor: 'pointer',
-                            background: event.role === 'education' ? 'rgba(37, 99, 235, 0.1)' : 'rgba(99, 102, 241, 0.1)',
-                            color: event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)',
-                            borderLeft: `3px solid ${event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)'}`,
+                            background: eventTint(event),
+                            color: eventColor(event),
+                            borderLeft: `3px solid ${eventColor(event)}`,
+                            opacity: isCancelled(event) ? 0.5 : 1,
+                            textDecoration: isCancelled(event) ? 'line-through' : 'none',
                             whiteSpace: 'nowrap',
                             overflow: 'hidden',
                             textOverflow: 'ellipsis',
@@ -170,6 +175,7 @@ export default function MonthView({ date, events, onEventClick, onDayClick }: Mo
                           onMouseEnter={(e) => e.currentTarget.style.transform = 'scale(1.02)'}
                           onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
                         >
+                          {isChanged(event) && <span title="Zmienione po publikacji">● </span>}
                           {event.start_time.substring(0, 5)} {cleanTitle(event.title)}
                         </div>
                       </Tooltip>
@@ -200,15 +206,18 @@ export default function MonthView({ date, events, onEventClick, onDayClick }: Mo
                   padding: '1rem',
                   background: 'rgba(0,0,0,0.03)',
                   borderRadius: '14px',
-                  borderLeft: `4px solid ${event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)'}`
+                  borderLeft: `4px solid ${eventColor(event)}`,
+                  opacity: isCancelled(event) ? 0.55 : 1
                 }}
               >
-                <span style={{ fontWeight: 800, color: event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)', minWidth: '50px' }}>
+                <span style={{ fontWeight: 800, color: eventColor(event), minWidth: '50px' }}>
                   {event.start_time.substring(0, 5)}
                 </span>
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{cleanTitle(event.title)}</div>
-                  <div style={{ fontSize: '0.75rem', opacity: 0.6 }}>{cleanTitle(event.facility_name || event.facility_code)}</div>
+                  <div style={{ fontWeight: 700, fontSize: '0.9rem', textDecoration: isCancelled(event) ? 'line-through' : 'none' }}>{cleanTitle(event.title)}</div>
+                  <div style={{ fontSize: '0.75rem', opacity: 0.6 }}>
+                    {eventTypeLabel(event)}{isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · {cleanTitle(eventPlace(event))}
+                  </div>
                 </div>
               </div>
             ))}

@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
+import type { CalendarEvent } from '@/types/calendar';
+import { eventColor, eventPlace, eventTint, eventTypeLabel, isCancelled, isChanged } from '@/types/calendar';
 
 interface DayViewProps {
   date: Date;
-  events: any[];
-  onEventClick: (event: any) => void;
+  events: CalendarEvent[];
+  onEventClick: (event: CalendarEvent) => void;
 }
 
 const cleanTitle = (title: string) => title.replace(/\s*\([\w-]+\)\s*/, '').trim();
@@ -33,8 +35,7 @@ export default function DayView({ date, events, onEventClick }: DayViewProps) {
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           {dayEvents.map(event => {
-            const facilityName = cleanTitle(event.facility_name || event.facility_code);
-            const locationName = event.location || facilityName;
+            const locationName = cleanTitle(eventPlace(event));
             const title = cleanTitle(event.title);
             
             // Check if description is just the standard boilerplate duplicating the location
@@ -58,7 +59,8 @@ export default function DayView({ date, events, onEventClick }: DayViewProps) {
                   border: '1px solid rgba(0,0,0,0.05)',
                   cursor: 'pointer',
                   transition: 'all 0.2s',
-                  position: 'relative'
+                  position: 'relative',
+                  opacity: isCancelled(event) ? 0.55 : 1
                 }}
                 onMouseEnter={(e) => {
                   if(!isMobile) {
@@ -74,9 +76,10 @@ export default function DayView({ date, events, onEventClick }: DayViewProps) {
                 }}
               >
                 <div style={{ minWidth: isMobile ? 'auto' : '100px', textAlign: isMobile ? 'left' : 'right' }}>
-                  <p style={{ fontSize: isMobile ? '1.4rem' : '1.25rem', fontWeight: 800, color: event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)' }}>
+                  <p style={{ fontSize: isMobile ? '1.4rem' : '1.25rem', fontWeight: 800, color: eventColor(event) }}>
                     {event.start_time.substring(0, 5)}
                   </p>
+                  {event.end_time && <p style={{ fontSize: '0.85rem', opacity: 0.55 }}>do {event.end_time.substring(0, 5)}</p>}
                 </div>
 
                 <div style={{ flex: 1 }}>
@@ -87,12 +90,14 @@ export default function DayView({ date, events, onEventClick }: DayViewProps) {
                       fontSize: '0.7rem', 
                       fontWeight: 800, 
                       textTransform: 'uppercase',
-                      background: event.role === 'education' ? 'rgba(37, 99, 235, 0.1)' : 'rgba(99, 102, 241, 0.1)',
-                      color: event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)'
+                      background: eventTint(event),
+                      color: eventColor(event)
                     }}>
-                      {event.role === 'education' ? 'Edukacja' : 'Koncert'}
+                      {eventTypeLabel(event)}
                     </span>
-                    <h3 style={{ fontSize: isMobile ? '1.1rem' : '1.2rem', fontWeight: 800 }}>{title}</h3>
+                    {isCancelled(event) && <span style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: 'var(--error)' }}>Odwołane</span>}
+                    {isChanged(event) && <span style={{ fontSize: '0.7rem', fontWeight: 800, textTransform: 'uppercase', color: '#b45309' }}>Zmienione</span>}
+                    <h3 style={{ fontSize: isMobile ? '1.1rem' : '1.2rem', fontWeight: 800, textDecoration: isCancelled(event) ? 'line-through' : 'none' }}>{title}</h3>
                   </div>
 
                   {/* Only show location info if it's NOT in the title */}
