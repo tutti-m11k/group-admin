@@ -174,13 +174,25 @@ def validate_season_event(db: Session, payload: dict, season: Season) -> None:
         raise HTTPException(status_code=422, detail="W opublikowanym sezonie wydarzenie wymaga godziny zakończenia")
 
 
-def event_gaps(event: Event) -> list[str]:
-    """Braki blokujące publikację sezonu."""
+def event_gaps(event: Event, db: Session | None = None) -> list[str]:
+    """Braki blokujące publikację sezonu i lista w uzupełnianiu kalendarza."""
     missing = [field for field in ("event_type", "end_time", "place_kind") if not getattr(event, field)]
     if event.place_kind == "on_site" and not event.facility_code:
         missing.append("facility_code")
     if event.place_kind == "away":
         missing.extend(field for field in AWAY_FIELDS if not getattr(event, field))
+    if not event.dress_code:
+        missing.append("dress_code")
+    if db is not None and event.id and event.parent_event_id is None:
+        has_rehearsal = db.query(Event.id).filter(Event.parent_event_id == event.id).first()
+        if has_rehearsal:
+            from models.programs import EventSectionRequirement
+
+            has_requirements = (
+                db.query(EventSectionRequirement.id).filter(EventSectionRequirement.event_id == event.id).first()
+            )
+            if not has_requirements:
+                missing.append("section_requirements")
     return missing
 
 
@@ -196,7 +208,7 @@ def publish_season(db: Session, admin, season: Season) -> Season:
     incomplete = [
         {"id": event.id, "title": event.title, "event_date": event.event_date.isoformat(), "missing": gaps}
         for event in events
-        if (gaps := event_gaps(event))
+        if (gaps := event_gaps(event, db))
     ]
     if incomplete:
         raise HTTPException(

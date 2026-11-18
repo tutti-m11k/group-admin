@@ -16,6 +16,7 @@ import json
 import re
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 SOURCE = "filharmonia_dolnoslaska"
 SOURCE_URL = "https://filharmoniadolnoslaska.pl/repertuar"
@@ -136,10 +137,57 @@ def parse(html: str) -> list[dict]:
     return sorted(events.values(), key=lambda event: event["starts_at"])
 
 
+def ensure_allowed(url: str) -> None:
+    """Tylko https i hosty tego parsera. Inny adres nie jest pobierany."""
+    parsed = urlparse(url)
+    host = (parsed.hostname or "").lower()
+    if parsed.scheme != "https" or host not in HOSTS:
+        raise ValueError("Ta strona nie ma parsera. Użyj Excela.")
+
+
 def fetch(url: str = SOURCE_URL) -> list[dict]:
+    ensure_allowed(url)
     request = urllib.request.Request(url, headers={"User-Agent": "GroupAdmin calendar import"})
     with urllib.request.urlopen(request, timeout=30) as response:
         return parse(response.read(MAX_BYTES).decode("utf-8"))
+
+
+def _rich(paragraphs: list[list[dict]]) -> dict:
+    return {"content": [{"content": nodes} for nodes in paragraphs]}
+
+
+def events_to_html(events: list[dict]) -> str:
+    """HTML z `__NUXT_DATA__` odwzorowujący wiersze parsera. Służy testom bez sieci."""
+    payload = []
+    for event in events:
+        event_id, _, event_date = event["external_id"].partition("@")
+        program = []
+        for item in event.get("program") or []:
+            nodes = []
+            if item.get("composer"):
+                nodes.append({"nodeType": "text", "value": item["composer"], "marks": [{"type": "bold"}]})
+            if item.get("title"):
+                nodes.append({"nodeType": "text", "value": " " + item["title"], "marks": []})
+            if nodes:
+                program.append(nodes)
+        performers = []
+        for person in event.get("performers") or []:
+            nodes = [{"nodeType": "text", "value": person["name"], "marks": [{"type": "bold"}]}]
+            if person.get("role"):
+                nodes.append({"nodeType": "text", "value": " " + person["role"], "marks": []})
+            performers.append(nodes)
+        payload.append(
+            {
+                "eventId": event_id,
+                "eventDate": event_date,
+                "eventTitle": event["title"],
+                "eventType": event.get("series"),
+                "eventRoom": event.get("room"),
+                "repertoire": _rich(program),
+                "performers": _rich(performers),
+            }
+        )
+    return f'<script type="application/json" id="__NUXT_DATA__">{json.dumps(payload, ensure_ascii=False)}</script>'
 
 
 def load_snapshot() -> list[dict]:

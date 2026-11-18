@@ -29,6 +29,17 @@ from .seasons import (
     season_out,
     update_season,
 )
+from .season_fill import (
+    BulkEventsPatch,
+    ImportRequest,
+    ImportSettingsIn,
+    apply_import,
+    bulk_update_events,
+    load_settings,
+    preview_import,
+    save_settings,
+    season_gaps,
+)
 from datetime import date
 from typing import Optional
 from fastapi import Query
@@ -122,6 +133,69 @@ def publish(season_id: int, db: Session = Depends(get_db), admin=Depends(get_cur
     season = get_season(db, season_id)
     require_season_roles(db, admin, season, SEASON_PUBLISHERS)
     return season_out(db, publish_season(db, admin, season))
+
+
+def _fill_season(season_id: int, db: Session, admin):
+    """Import, próby, braki i ustawienia sezonu: inspektor, dyrektor albo właściciel."""
+    season = get_season(db, season_id)
+    require_season_roles(db, admin, season, EVENT_EDITORS)
+    return season
+
+
+@router.get("/seasons/{season_id}/import-settings")
+def get_import_settings(season_id: int, db: Session = Depends(get_db), admin=Depends(get_current_admin)):
+    return load_settings(_fill_season(season_id, db, admin))
+
+
+@router.put("/seasons/{season_id}/import-settings")
+def put_import_settings(
+    season_id: int, data: ImportSettingsIn, db: Session = Depends(get_db), admin=Depends(get_current_admin)
+):
+    return save_settings(db, _fill_season(season_id, db, admin), data)
+
+
+@router.post("/seasons/{season_id}/import/preview")
+def preview_season_import(
+    season_id: int, data: ImportRequest, db: Session = Depends(get_db), admin=Depends(get_current_admin)
+):
+    return preview_import(db, _fill_season(season_id, db, admin), data)
+
+
+@router.post("/seasons/{season_id}/import/apply")
+def apply_season_import(
+    season_id: int, data: ImportRequest, db: Session = Depends(get_db), admin=Depends(get_current_admin)
+):
+    return apply_import(db, _fill_season(season_id, db, admin), admin, data)
+
+
+@router.post("/seasons/{season_id}/import/excel")
+async def excel_season_import(
+    season_id: int,
+    file: UploadFile = File(...),
+    apply: bool = False,
+    db: Session = Depends(get_db),
+    admin=Depends(get_current_admin),
+):
+    from .import_export import read_import_rows
+
+    season = _fill_season(season_id, db, admin)
+    parsed = read_import_rows(await file.read())
+    request = ImportRequest(source="rows", origin="excel", rows=parsed["rows"])
+    result = apply_import(db, season, admin, request) if apply else preview_import(db, season, request)
+    result["errors"] = parsed["errors"]
+    return result
+
+
+@router.get("/seasons/{season_id}/gaps")
+def get_season_gaps(season_id: int, db: Session = Depends(get_db), admin=Depends(get_current_admin)):
+    return season_gaps(db, _fill_season(season_id, db, admin))
+
+
+@router.patch("/seasons/{season_id}/events")
+def patch_season_events(
+    season_id: int, data: BulkEventsPatch, db: Session = Depends(get_db), admin=Depends(get_current_admin)
+):
+    return bulk_update_events(db, _fill_season(season_id, db, admin), admin, data)
 
 
 @router.post("/add-event", response_model=EventOut)
