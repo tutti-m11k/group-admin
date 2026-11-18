@@ -14,9 +14,11 @@ from database import get_db
 from models.user import User, UserResetCode
 from utils.token_blacklist import is_token_blacklisted
 
-admin_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/admin/login")
-users_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/login")
-users_oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/users/login", auto_error=False)
+ADMIN_SCHEME_NAME = "Panel"
+USER_SCHEME_NAME = "Aplikacja"
+admin_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/admin/login/form", scheme_name=ADMIN_SCHEME_NAME)
+users_oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/users/login/form", scheme_name=USER_SCHEME_NAME)
+users_oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl="/users/login/form", scheme_name=USER_SCHEME_NAME, auto_error=False)
 
 
 def hash_admin_password(password: str) -> str:
