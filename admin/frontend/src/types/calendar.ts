@@ -181,7 +181,7 @@ export interface CalendarEventInput {
   link: string | null;
   facility_code: string | null;
   role: CalendarRole | null;
-  program: string | null;
+  program?: string | null;
   topic_template_id: number | null;
   event_template_id: number | null;
   season_id?: number | null;

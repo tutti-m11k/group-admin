@@ -1,4 +1,5 @@
 import type { BulkEventsInput, CalendarEvent, EventTemplate, EventTemplateInput, InstitutionMe, Season, SeasonInput } from '@/types/calendar';
+import type { EventProgram, EventRequirements, ProgramItemInput, SectionRequirementInput } from '@/types/programs';
 
 export const API_URL = '/api/backend';
 
@@ -132,6 +133,12 @@ export const api = {
   },
   institution: {
     me: (organizationId: number) => apiFetch(`/admin/institution/organizations/${organizationId}/me`) as Promise<InstitutionMe>,
+  },
+  programs: {
+    get: (eventId: number) => apiFetch(`/admin/events/${eventId}/program`) as Promise<EventProgram>,
+    save: (eventId: number, items: ProgramItemInput[]) => apiFetch(`/admin/events/${eventId}/program`, { method: 'PUT', body: JSON.stringify({ items }) }) as Promise<EventProgram>,
+    requirements: (eventId: number) => apiFetch(`/admin/events/${eventId}/requirements`) as Promise<EventRequirements>,
+    saveRequirements: (eventId: number, items: SectionRequirementInput[]) => apiFetch(`/admin/events/${eventId}/requirements`, { method: 'PUT', body: JSON.stringify({ items }) }) as Promise<EventRequirements>,
   },
   eventTemplates: {
     list: (includeInactive = true) => apiFetch(`/admin/event-templates?include_inactive=${includeInactive}`) as Promise<EventTemplate[]>,

@@ -10,6 +10,15 @@ import type { CalendarEvent, CalendarEventInput, EventRole, EventTemplate, Event
 import { EVENT_TYPE_LABELS, eventColor, eventTypeLabel } from '@/types/calendar';
 
 import styles from './CalendarManagement.module.css';
+import EventProgramTab from './EventProgramTab';
+import EventRequirementsTab from './EventRequirementsTab';
+
+type EventTab = 'details' | 'program' | 'requirements';
+const EVENT_TABS: { id: EventTab; label: string }[] = [
+  { id: 'details', label: 'Szczegóły' },
+  { id: 'program', label: 'Program' },
+  { id: 'requirements', label: 'Wymagania składu' },
+];
 
 interface EventModalProps {
   isOpen: boolean;
@@ -154,6 +163,8 @@ export default function EventModal({
   const [collisionWarning, setCollisionWarning] = useState<string | null>(null);
   const [showAdvanced, setShowAdvanced] = useState(Boolean(initialData?.id) || !initialTemplate);
   const [saving, setSaving] = useState(false);
+  const [tab, setTab] = useState<EventTab>('details');
+  const [visitedTabs, setVisitedTabs] = useState<Set<EventTab>>(() => new Set(['details']));
 
   const inSeason = Boolean(season);
   const published = season?.status === 'published';
@@ -169,8 +180,15 @@ export default function EventModal({
   );
   const selectedTemplate = templates.find(template => String(template.id) === formData.event_template_id);
   const isEditing = Boolean(initialData?.id);
+  const eventId = initialData?.id;
+  const showTabs = inSeason && eventId !== undefined;
 
   if (!isOpen) return null;
+
+  const openTab = (next: EventTab) => {
+    setTab(next);
+    setVisitedTabs(previous => new Set(previous).add(next));
+  };
 
   const update = (patch: Partial<EventFormState>) => setFormData(previous => ({ ...previous, ...patch }));
 
@@ -227,13 +245,13 @@ export default function EventModal({
       event_date: formData.event_date,
       start_time: formData.start_time,
       link: formData.link.trim() || null,
-      program: formData.program.trim() || null,
       topic_template_id: formData.topic_template_id ? Number(formData.topic_template_id) : null,
       event_template_id: formData.event_template_id ? Number(formData.event_template_id) : null,
     };
     if (!season) {
       return {
         ...common,
+        program: formData.program.trim() || null,
         departure_time: formData.departure_time || null,
         location: formData.role === 'concert' ? formData.location.trim() || null : null,
         facility_code: formData.role === 'education' ? formData.facility_code || null : null,
@@ -243,6 +261,8 @@ export default function EventModal({
     const away = formData.place_kind === 'away';
     return {
       ...common,
+      // Program istniejącego wydarzenia sezonu zapisuje zakładka Program; ten formularz nie może nadpisać jej skrótu.
+      ...(isEditing ? {} : { program: formData.program.trim() || null }),
       season_id: season.id,
       role: null,
       event_type: formData.event_type || null,
@@ -342,6 +362,36 @@ export default function EventModal({
           {!season && !isEditing && <p style={{ marginTop: '0.25rem', opacity: 0.55, fontSize: '0.86rem' }}>Wybierz szablon, a potem wskaż salę, datę i godzinę.</p>}
         </header>
 
+        {showTabs && (
+          <div role="tablist" aria-label="Karta wydarzenia" style={{ display: 'flex', gap: '0.25rem', padding: '0.3rem', marginBottom: '0.9rem', borderRadius: '12px', background: 'rgba(0,0,0,0.05)' }}>
+            {EVENT_TABS.map(item => (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={tab === item.id}
+                onClick={() => openTab(item.id)}
+                className="btn"
+                style={{ flex: 1, justifyContent: 'center', border: 0, fontSize: '0.86rem', background: tab === item.id ? 'white' : 'transparent', color: tab === item.id ? 'var(--primary-color)' : 'inherit' }}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {showTabs && visitedTabs.has('program') && (
+          <div role="tabpanel" hidden={tab !== 'program'}>
+            <EventProgramTab eventId={eventId} legacyProgram={initialData?.program} />
+          </div>
+        )}
+        {showTabs && visitedTabs.has('requirements') && (
+          <div role="tabpanel" hidden={tab !== 'requirements'}>
+            <EventRequirementsTab eventId={eventId} />
+          </div>
+        )}
+
+        <div hidden={tab !== 'details'}>
         {readOnly ? (
           <>
             <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.6rem', fontSize: '0.8rem', fontWeight: 700, color: initialData ? eventColor({ event_type: initialData.event_type, role: initialData.role ?? 'concert' }) : undefined }}>
@@ -354,7 +404,7 @@ export default function EventModal({
             <DetailRow label="Miejsce" value={place} />
             <DetailRow label="Strój" value={initialData?.dress_code} />
             <DetailRow label="Cykl" value={initialData?.series} />
-            <DetailRow label="Program" value={initialData?.program} />
+            {!showTabs && <DetailRow label="Program" value={initialData?.program} />}
             <DetailRow label="Opis" value={initialData?.description} />
             <p style={{ marginTop: '0.9rem', fontSize: '0.8rem', opacity: 0.55 }}>Wydarzenia sezonu edytują inspektor i dyrekcja.</p>
             <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '0.8rem' }}>
@@ -559,10 +609,12 @@ export default function EventModal({
                     <label>Opis wydarzenia</label>
                     <textarea rows={4} value={formData.description} onChange={event => update({ description: event.target.value })} placeholder="Informacje dla uczestników i organizatorów…" />
                   </div>
-                  <div className="field">
-                    <label>Program</label>
-                    <textarea rows={3} value={formData.program} onChange={event => update({ program: event.target.value })} placeholder="Lista utworów lub przebieg wydarzenia…" />
-                  </div>
+                  {!showTabs && (
+                    <div className="field">
+                      <label>Program</label>
+                      <textarea rows={3} value={formData.program} onChange={event => update({ program: event.target.value })} placeholder="Lista utworów lub przebieg wydarzenia…" />
+                    </div>
+                  )}
                   <div className="field">
                     <label>Link do szczegółów (opcjonalnie)</label>
                     <input type="url" value={formData.link} onChange={event => update({ link: event.target.value })} placeholder="https://..." />
@@ -591,6 +643,7 @@ export default function EventModal({
             </form>
           </>
         )}
+        </div>
       </div>
     </div>
   );

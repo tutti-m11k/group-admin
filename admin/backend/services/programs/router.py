@@ -1,0 +1,46 @@
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from database import get_db
+from utils.security import get_current_admin
+
+from .logic import (
+    can_edit,
+    get_event_for_admin,
+    program_out,
+    replace_program,
+    replace_requirements,
+    require_edit,
+    requirements_out,
+)
+from .schemas import ProgramIn, ProgramOut, RequirementsIn, RequirementsOut
+
+router = APIRouter(prefix="/admin", tags=["Programs"])
+
+
+@router.get("/events/{event_id}/program", response_model=ProgramOut)
+def get_program(event_id: int, db: Session = Depends(get_db), admin=Depends(get_current_admin)):
+    event = get_event_for_admin(db, admin, event_id)
+    return program_out(event, can_edit(db, admin, event))
+
+
+@router.put("/events/{event_id}/program", response_model=ProgramOut)
+def put_program(event_id: int, data: ProgramIn, db: Session = Depends(get_db), admin=Depends(get_current_admin)):
+    event = get_event_for_admin(db, admin, event_id)
+    require_edit(db, admin, event)
+    return program_out(replace_program(db, event, data.items), True)
+
+
+@router.get("/events/{event_id}/requirements", response_model=RequirementsOut)
+def get_requirements(event_id: int, db: Session = Depends(get_db), admin=Depends(get_current_admin)):
+    event = get_event_for_admin(db, admin, event_id)
+    return requirements_out(db, event, can_edit(db, admin, event))
+
+
+@router.put("/events/{event_id}/requirements", response_model=RequirementsOut)
+def put_requirements(
+    event_id: int, data: RequirementsIn, db: Session = Depends(get_db), admin=Depends(get_current_admin)
+):
+    event = get_event_for_admin(db, admin, event_id)
+    require_edit(db, admin, event)
+    return requirements_out(db, replace_requirements(db, event, data.items), True)
