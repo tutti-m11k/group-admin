@@ -9,6 +9,7 @@ W opublikowanym sezonie zmiana daty, godzin, miejsca albo stroju dopisuje
 from __future__ import annotations
 
 import json
+import urllib.error
 from datetime import date, datetime, time, timedelta
 
 from fastapi import HTTPException
@@ -28,11 +29,12 @@ from utils.helpers import normalize_facility_code
 from .seasons import AWAY_FIELDS, apply_event_type, event_gaps, validate_season_event
 from .sources.filharmonia_dolnoslaska import SOURCE, ensure_allowed, fetch
 
-REHEARSAL_TYPES = ("section_rehearsal", "tutti_rehearsal", "dress_rehearsal")
+REHEARSAL_TYPES = ("section_rehearsal", "tutti_rehearsal", "dress_rehearsal", "soundcheck")
 REHEARSAL_LABELS = {
     "section_rehearsal": "Próba sekcyjna",
     "tutti_rehearsal": "Próba tutti",
     "dress_rehearsal": "Próba generalna",
+    "soundcheck": "Próba akustyczna",
 }
 CHANGE_FIELDS = (
     "event_date",
@@ -156,7 +158,18 @@ def empty_settings() -> dict:
 def load_settings(season) -> dict:
     if not season.import_settings_json:
         return empty_settings()
-    data = json.loads(season.import_settings_json)
+    try:
+        data = json.loads(season.import_settings_json)
+    except json.JSONDecodeError as error:
+        raise HTTPException(
+            status_code=422,
+            detail="Ustawienia importu są nieczytelne. Zapisz je ponownie. Kalendarz sezonu został bez zmian.",
+        ) from error
+    if not isinstance(data, dict):
+        raise HTTPException(
+            status_code=422,
+            detail="Ustawienia importu są nieczytelne. Zapisz je ponownie. Kalendarz sezonu został bez zmian.",
+        )
     return {**empty_settings(), **data}
 
 
@@ -576,7 +589,15 @@ def rows_for_request(db: Session, season, settings: dict, request: ImportRequest
             ensure_allowed(url)
         except ValueError as error:
             raise HTTPException(status_code=422, detail=str(error)) from error
-        return SOURCE, fetch(url)
+        try:
+            return SOURCE, fetch(url)
+        except HTTPException:
+            raise
+        except (urllib.error.URLError, TimeoutError, ValueError, json.JSONDecodeError, UnicodeError, IndexError, KeyError) as error:
+            raise HTTPException(
+                status_code=422,
+                detail="Nie udało się odczytać repertuaru. Użyj Excela. Sezon został bez zmian.",
+            ) from error
     if request.source == "rows":
         return request.origin or "manual", list(request.rows or [])
     raise HTTPException(status_code=422, detail="Źródło importu: website albo rows")

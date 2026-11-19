@@ -17,8 +17,17 @@ EVENT_TYPES = (
     "performance",
     "recording",
     "education",
+    "chamber_concert",
+    "festival",
+    "gala",
+    "masterclass",
+    "audition",
+    "meeting",
+    "soundcheck",
+    "travel",
 )
-# `role` zostaje dla obsady, rozliczeń i pulpitu, które filtrują po `concert`; próby mają własną wartość.
+# `role` zostaje dla obsady, rozliczeń i pulpitu, które filtrują po `concert`.
+# Próby i wydarzenia wewnętrzne (przesłuchania, zebrania, przejazdy) mają `rehearsal`, więc obsada ich nie widzi.
 ROLE_FOR_EVENT_TYPE = {
     "section_rehearsal": "rehearsal",
     "tutti_rehearsal": "rehearsal",
@@ -27,6 +36,14 @@ ROLE_FOR_EVENT_TYPE = {
     "performance": "concert",
     "recording": "concert",
     "education": "education",
+    "chamber_concert": "concert",
+    "festival": "concert",
+    "gala": "concert",
+    "masterclass": "education",
+    "audition": "rehearsal",
+    "meeting": "rehearsal",
+    "soundcheck": "rehearsal",
+    "travel": "rehearsal",
 }
 EVENT_STATUSES = ("scheduled", "cancelled")
 PLACE_KINDS = ("on_site", "away")

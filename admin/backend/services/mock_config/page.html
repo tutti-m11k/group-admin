@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mocki kalendarza i obsady</title>
+  <style>
+    :root { color-scheme: light; --ink: #1c2430; --muted: #5c6b7a; --line: #d5dde6; --navy: #1f3a5f; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.45 Calibri, "Segoe UI", sans-serif; color: var(--ink); background: #f4f7fb; }
+    main { max-width: 880px; margin: 0 auto; padding: 28px 20px 48px; }
+    h1 { margin: 0 0 8px; font-size: 26px; color: var(--navy); }
+    p { margin: 0 0 20px; color: var(--muted); }
+    section { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 8px; margin-bottom: 16px; }
+    h2 { margin: 0 0 10px; font-size: 16px; }
+    label { display: flex; gap: 10px; align-items: flex-start; padding: 10px 4px; border-top: 1px solid var(--line); cursor: pointer; }
+    label strong { display: block; }
+    label span { color: var(--muted); font-size: 14px; }
+    #status { min-height: 1.3em; color: var(--navy); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mocki</h1>
+    <p>Panel na porcie 3100 dostaje te odpowiedzi przy następnym odświeżeniu. Kalendarz i obsada przełączasz osobno. Wybór zostaje po restarcie backendu.</p>
+    <p id="status"></p>
+    <section>
+      <h2>Kalendarz</h2>
+      <label><input type="radio" name="calendar" value="real"><div><strong>Rzeczywisty</strong><span>Dane z bazy.</span></div></label>
+      <label><input type="radio" name="calendar" value="empty"><div><strong>Pusty</strong><span>Brak sezonu i brak wydarzeń.</span></div></label>
+      <label><input type="radio" name="calendar" value="full"><div><strong>Pełny</strong><span>Cały sezon: koncert w każdy piątek, koncert wyjazdowy w każdą sobotę (z przejazdem i próbą akustyczną), niedzielne koncerty kameralne, gale, festiwal, warsztaty, przesłuchania, zebrania zespołu, poranne próby od wtorku do piątku oraz poranne audycje dla dzieci w małej sali.</span></div></label>
+      <label><input type="radio" name="calendar" value="error"><div><strong>Błąd</strong><span>Kalendarz dostaje 500 i komunikat. Inne ekrany idą dalej.</span></div></label>
+    </section>
+    <section>
+      <h2>Obsada</h2>
+      <label><input type="radio" name="staffing" value="real"><div><strong>Rzeczywista</strong><span>Pozycje i angaże z bazy.</span></div></label>
+      <label><input type="radio" name="staffing" value="empty"><div><strong>Pusta</strong><span>Koncert bez pozycji, angaży, planu dnia i hotelu.</span></div></label>
+      <label><input type="radio" name="staffing" value="full"><div><strong>Pełna</strong><span>Każde wydarzenie ma komplet zaakceptowanych muzyków.</span></div></label>
+      <label><input type="radio" name="staffing" value="extras"><div><strong>Zróżnicowana i z doangażami</strong><span>Stabilnie losuje per wydarzenie: pełny skład, skład z brakiem albo pełny skład domknięty zaakceptowanym doangażem. Audycje mają małe czteroosobowe składy.</span></div></label>
+    </section>
+  </main>
+  <script>
+    const status = document.querySelector("#status");
+    const radios = [...document.querySelectorAll("input[type=radio]")];
+
+    function say(text) { status.textContent = text; }
+
+    async function load() {
+      const response = await fetch("/config/state");
+      const body = await response.json();
+      for (const input of radios) input.checked = input.name === "calendar" ? input.value === body.calendar : input.value === body.staffing;
+    }
+
+    for (const input of radios) {
+      input.addEventListener("change", async () => {
+        if (!input.checked) return;
+        say("Zapisuję…");
+        const response = await fetch("/config/state", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ [input.name]: input.value }),
+        });
+        const body = await response.json();
+        if (!response.ok) {
+          say(body.detail || "Nie udało się zapisać");
+          return;
+        }
+        say(input.name === "calendar" ? "Kalendarz przełączony. Odśwież panel." : "Obsada przełączona. Odśwież panel.");
+      });
+    }
+
+    load().catch(() => say("Nie udało się wczytać przełączników"));
+  </script>
+</body>
+</html>

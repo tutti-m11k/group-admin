@@ -6,7 +6,7 @@ import CustomSelect from '@/components/ui/CustomSelect';
 import { useToast } from '@/context/ToastContext';
 import { api } from '@/utils/api';
 import type { EventType, Season, SeasonGap } from '@/types/calendar';
-import { EVENT_TYPE_COLORS, EVENT_TYPE_LABELS, SEASON_FIELD_LABELS, getErrorMessage } from '@/types/calendar';
+import { AWAY_CONCERT_COLOR, EVENT_TYPE_COLORS, EVENT_TYPE_LABELS, SEASON_FIELD_LABELS, getErrorMessage } from '@/types/calendar';
 
 export const ALL_EVENTS = 0;
 
@@ -121,6 +121,10 @@ export default function SeasonBar({ seasons, selectedSeasonId, onSelect, canMana
             {EVENT_TYPE_LABELS[type]}
           </span>
         ))}
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+          <span style={{ width: '10px', height: '10px', borderRadius: '3px', background: AWAY_CONCERT_COLOR }} />
+          Koncert wyjazdowy
+        </span>
       </div>
 
       {confirming && season && (

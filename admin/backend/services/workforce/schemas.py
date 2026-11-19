@@ -275,6 +275,7 @@ class EngagementOut(BaseModel):
     organization_name: Optional[str] = None
     contract_id: Optional[int] = None
     contract_status: Optional[str] = None
+    employment_type: Optional[str] = None
     model_config = ConfigDict(from_attributes=True)
 
 

@@ -158,9 +158,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
           const SizedBox(width: 6),
         ],
       ),
-      body: IndexedStack(
-        index: tabs.indexOf(current),
-        children: [for (final tab in tabs) _body(tab)],
+      body: Column(
+        children: [
+          if (institution.error != null)
+            MaterialBanner(
+              content: Text(
+                me == null
+                    ? 'Nie udało się wczytać instytucji. Poniżej jest widok zapasowy.'
+                    : 'Nie udało się odświeżyć instytucji. Zostajesz przy ostatnich danych.',
+              ),
+              actions: [
+                TextButton(onPressed: () { institution.load(); }, child: const Text('Spróbuj ponownie')),
+              ],
+            ),
+          Expanded(
+            child: IndexedStack(
+              index: tabs.indexOf(current),
+              children: [for (final tab in tabs) _body(tab)],
+            ),
+          ),
+        ],
       ),
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(border: Border(top: BorderSide(color: AppTheme.cardBorderColor))),

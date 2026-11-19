@@ -190,6 +190,20 @@ def test_season_event_type_and_place():
     listed = client.get("/admin/events", headers=inspector, params={"season_id": season["id"]}).json()
     assert {row["id"] for row in listed if row["role"] == "concert"} == {body["id"], legacy_role.json()["id"]}
 
+    for day, event_type, role in (
+        ("2033-10-12", "chamber_concert", "concert"),
+        ("2033-10-13", "gala", "concert"),
+        ("2033-10-14", "masterclass", "education"),
+        ("2033-10-15", "meeting", "rehearsal"),
+        ("2033-10-16", "travel", "rehearsal"),
+    ):
+        created = client.post(
+            "/admin/add-event", headers=inspector,
+            json=_event(season["id"], facility, day, event_type=event_type, start_time="10:00", end_time="12:00"),
+        )
+        assert created.status_code == 200, created.text
+        assert created.json()["role"] == role
+
     away = client.post("/admin/add-event", headers=inspector, json=_event(season["id"], facility, "2033-11-19", **AWAY))
     assert away.status_code == 200, away.text
     assert (away.json()["facility_code"], away.json()["address"], away.json()["postal_code"]) == (None, "Park Zdrojowy 1", "58-560")

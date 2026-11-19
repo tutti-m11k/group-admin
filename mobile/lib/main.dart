@@ -33,6 +33,27 @@ import 'features/workforce/services/workforce_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  ErrorWidget.builder = (FlutterErrorDetails details) {
+    return Material(
+      color: const Color(0xFFF7F4EF),
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              'Ten fragment się nie załadował. Wróć do poprzedniego ekranu i spróbuj ponownie.',
+              textAlign: TextAlign.center,
+            ),
+            if (kDebugMode) ...[
+              const SizedBox(height: 12),
+              Text(details.exceptionAsString(), textAlign: TextAlign.center, style: const TextStyle(fontSize: 12)),
+            ],
+          ],
+        ),
+      ),
+    );
+  };
   Intl.defaultLocale = 'pl';
   await initializeDateFormatting('pl');
   try {

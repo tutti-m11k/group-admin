@@ -34,6 +34,8 @@ from services.public_signup.router import router as public_signup_router
 from services.document_templates.router import router as document_templates_router, public_router as public_documents_router
 from services.institution.router import admin_router as institution_admin_router, user_router as institution_user_router
 from services.programs.router import router as programs_router
+from services.mock_config.middleware import mock_config_middleware
+from services.mock_config.router import router as mock_config_router
 
 # Inicjalizacja aplikacji
 app = FastAPI()
@@ -72,6 +74,9 @@ async def security_headers(request: Request, call_next):
     if request.url.scheme == "https":
         response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains; preload")
     return response
+
+# Mocki rejestrujemy przed CORS, żeby CORS został na zewnątrz i opakował podmienioną odpowiedź.
+app.middleware("http")(mock_config_middleware)
 
 # ————— Testowy endpoint —————
 @app.get("/ping")
@@ -143,6 +148,7 @@ app.include_router(public_documents_router)
 app.include_router(institution_admin_router)
 app.include_router(institution_user_router)
 app.include_router(programs_router)
+app.include_router(mock_config_router)
 
 
 # ————— Start serwera —————

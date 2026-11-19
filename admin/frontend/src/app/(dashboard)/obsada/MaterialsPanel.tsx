@@ -130,9 +130,8 @@ export default function MaterialsPanel({ eventId, positions }: { eventId: number
   };
 
   return (
-    <section className="glass" style={{ padding: '1.35rem', borderRadius: '16px' }}>
-      <h2 style={{ fontSize: '1.15rem' }}>Nuty i materiały</h2>
-      <p style={{ opacity: .6, fontSize: '.86rem', margin: '.3rem 0 1rem' }}>
+    <div>
+      <p style={{ opacity: .6, fontSize: '.86rem', margin: '0 0 1rem' }}>
         Pliki widzą w aplikacji tylko osoby z zaakceptowanym angażem, a przy wybranej sekcji tylko osoby z tej pozycji obsady.
       </p>
       <form onSubmit={upload} style={{ display: 'grid', gap: '.7rem' }}>
@@ -171,6 +170,6 @@ export default function MaterialsPanel({ eventId, positions }: { eventId: number
         ))}
         {rows.length === 0 && <p style={{ opacity: .6, fontSize: '.9rem' }}>Brak materiałów dla tego koncertu.</p>}
       </div>
-    </section>
+    </div>
   );
 }

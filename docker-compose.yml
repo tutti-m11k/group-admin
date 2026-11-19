@@ -38,6 +38,7 @@ services:
       LANDING_BASE_URL: ${LANDING_SITE_URL:-http://localhost:3200}
       INVITATION_WEB_BASE_URL: ${INVITATION_WEB_BASE_URL:-http://localhost:3200/zaproszenie}
       SEED_DEFAULTS: ${SEED_DEFAULTS:-1}
+      MOCK_CONFIG: ${MOCK_CONFIG:-0}
       SEED_DEMO_MVP: ${SEED_DEMO_MVP:-1}
       SUPER_ADMIN_LOGIN: ${SUPER_ADMIN_LOGIN:-demo.admin@groupadmin.pl}
       SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-demo-admin-change-me}

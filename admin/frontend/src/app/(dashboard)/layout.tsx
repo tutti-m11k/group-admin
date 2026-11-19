@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { auth } from '@/utils/api';
+import ScreenBoundary from '@/components/ScreenBoundary';
 import Sidebar from '@/components/Sidebar';
 import TrialBanner from '@/components/TrialBanner';
 import { ToastProvider } from '@/context/ToastContext';
@@ -98,7 +99,7 @@ export default function DashboardLayout({
       <main className="main-content">
         <ToastProvider>
           <TrialBanner adminRole={admin.role} />
-          {children}
+          <ScreenBoundary>{children}</ScreenBoundary>
         </ToastProvider>
       </main>
     </div>

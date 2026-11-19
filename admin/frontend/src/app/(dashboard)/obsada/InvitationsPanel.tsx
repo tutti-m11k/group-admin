@@ -49,12 +49,11 @@ const fieldStyle: React.CSSProperties = {
 
 type Props = {
   organizationId: number | null;
-  organizationName?: string;
   // Zmienia się po zaproszeniu z wyszukiwarki, żeby lista się odświeżyła.
   refreshKey?: number;
 };
 
-export default function InvitationsPanel({ organizationId, organizationName, refreshKey = 0 }: Props) {
+export default function InvitationsPanel({ organizationId, refreshKey = 0 }: Props) {
   const { showToast } = useToast();
   const [rows, setRows] = useState<Invitation[]>([]);
   const [statusFilter, setStatusFilter] = useState('');
@@ -118,17 +117,17 @@ export default function InvitationsPanel({ organizationId, organizationName, ref
   if (!organizationId) {
     return (
       <section className="glass" style={{ padding: '2.5rem', borderRadius: '16px', textAlign: 'center' }}>
-        <h2>Wybierz organizację</h2>
-        <p style={{ opacity: .65, marginTop: '.5rem' }}>Zaproszenia wysyłasz w imieniu wybranej organizacji.</p>
+        <h2>Brak organizacji</h2>
+        <p style={{ opacity: .65, marginTop: '.5rem' }}>Zaproszenia pojawią się, gdy konto ma organizację.</p>
       </section>
     );
   }
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '1.5rem', alignItems: 'start' }}>
-      <section className="glass" style={{ padding: '1.35rem', borderRadius: '16px' }}>
-        <h2 style={{ fontSize: '1.15rem' }}>Zaproś muzyka</h2>
-        <p style={{ opacity: .6, fontSize: '.86rem', margin: '.3rem 0 1rem' }}>
+    <div style={{ display: 'grid', gap: '1rem', alignItems: 'start' }}>
+      <details className="glass obsada-collapse" open>
+        <summary>Zaproś muzyka</summary>
+        <p style={{ opacity: .6, fontSize: '.86rem', margin: '0 0 1rem' }}>
           Wyślemy e-mail z linkiem do aplikacji. Jeśli osoba nie ma jeszcze konta, zaproszenie pojawi się po rejestracji na ten adres. Link jest ważny 14 dni.
         </p>
         <form onSubmit={invite} style={{ display: 'grid', gap: '.75rem' }}>
@@ -137,14 +136,14 @@ export default function InvitationsPanel({ organizationId, organizationName, ref
             <option value="member">Muzyk</option>
             <option value="section_leader">Lider sekcji</option>
           </select>
-          <textarea style={{ ...fieldStyle, minHeight: '90px', resize: 'vertical' }} maxLength={2000} placeholder={`Wiadomość od ${organizationName || 'organizacji'} (opcjonalnie)`} value={form.message} onChange={event => setForm(value => ({ ...value, message: event.target.value }))} />
+          <textarea style={{ ...fieldStyle, minHeight: '90px', resize: 'vertical' }} maxLength={2000} placeholder="Wiadomość (opcjonalnie)" value={form.message} onChange={event => setForm(value => ({ ...value, message: event.target.value }))} />
           <button disabled={saving} className="btn btn-primary">{saving ? 'Wysyłanie…' : 'Wyślij zaproszenie'}</button>
         </form>
-      </section>
+      </details>
 
-      <section className="glass" style={{ padding: '1.35rem', borderRadius: '16px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap', marginBottom: '1rem' }}>
-          <h2 style={{ fontSize: '1.15rem' }}>Wysłane zaproszenia</h2>
+      <details className="glass obsada-collapse" open>
+        <summary>Wysłane zaproszenia</summary>
+        <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '1rem' }}>
           <select style={{ ...fieldStyle, width: 'auto' }} value={statusFilter} onChange={event => setStatusFilter(event.target.value)} aria-label="Filtr statusu">
             <option value="">Wszystkie</option>
             {Object.entries(STATUS_LABELS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -173,7 +172,7 @@ export default function InvitationsPanel({ organizationId, organizationName, ref
           {!loading && rows.length === 0 && <p style={{ opacity: .6 }}>{statusFilter ? 'Brak zaproszeń o tym statusie.' : 'Nie wysłano jeszcze żadnych zaproszeń.'}</p>}
           {loading && <p style={{ opacity: .6 }}>Wczytywanie…</p>}
         </div>
-      </section>
+      </details>
     </div>
   );
 }

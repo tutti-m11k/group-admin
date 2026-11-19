@@ -172,6 +172,15 @@ void main() {
     Finder navLabel(String label) => find.descendant(of: find.byType(NavigationBar), matching: find.text(label));
     Finder appBarTitle(String title) => find.descendant(of: find.byType(AppBar), matching: find.text(title));
 
+    testWidgets('awaria instytucji zostawia widok zapasowy i prośbę o ponowienie', (tester) async {
+      await pumpDashboard(tester, FakeInstitutionApi(failure: ApiException(503, 'brak sieci')));
+      expect(find.text('Nie udało się wczytać instytucji. Poniżej jest widok zapasowy.'), findsOneWidget);
+      expect(find.text('Spróbuj ponownie'), findsOneWidget);
+      for (final label in ['Dziś', 'Angaże', 'Dostępność', 'Profil']) {
+        expect(navLabel(label), findsOneWidget, reason: label);
+      }
+    });
+
     testWidgets('freelancer ma dotychczasowe zakładki', (tester) async {
       await pumpDashboard(tester, FakeInstitutionApi());
       for (final label in ['Dziś', 'Angaże', 'Dostępność', 'Profil']) {

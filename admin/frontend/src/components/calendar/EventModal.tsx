@@ -394,7 +394,7 @@ export default function EventModal({
         <div hidden={tab !== 'details'}>
         {readOnly ? (
           <>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.6rem', fontSize: '0.8rem', fontWeight: 700, color: initialData ? eventColor({ event_type: initialData.event_type, role: initialData.role ?? 'concert' }) : undefined }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.6rem', fontSize: '0.8rem', fontWeight: 700, color: initialData ? eventColor({ event_type: initialData.event_type, role: initialData.role ?? 'concert', place_kind: initialData.place_kind }) : undefined }}>
               {initialData && eventTypeLabel({ event_type: initialData.event_type, role: initialData.role ?? 'concert' })}
               {initialData?.status === 'cancelled' && <span style={{ color: 'var(--error)' }}>· odwołane</span>}
             </div>

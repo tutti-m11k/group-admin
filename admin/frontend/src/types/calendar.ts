@@ -1,5 +1,5 @@
 export type EventRole = 'education' | 'concert';
-/** Rola wydarzenia w kalendarzu; próby sezonu mają `rehearsal`, więc obsada i rozliczenia ich nie widzą. */
+/** Rola wydarzenia w kalendarzu; próby i wydarzenia wewnętrzne mają `rehearsal`, więc obsada i rozliczenia ich nie widzą. */
 export type CalendarRole = EventRole | 'rehearsal';
 
 export type EventType =
@@ -9,7 +9,15 @@ export type EventType =
   | 'concert'
   | 'performance'
   | 'recording'
-  | 'education';
+  | 'education'
+  | 'chamber_concert'
+  | 'festival'
+  | 'gala'
+  | 'masterclass'
+  | 'audition'
+  | 'meeting'
+  | 'soundcheck'
+  | 'travel';
 export type PlaceKind = 'on_site' | 'away';
 export type SeasonStatus = 'draft' | 'published';
 export type EventStatus = 'scheduled' | 'cancelled';
@@ -22,6 +30,14 @@ export const EVENT_TYPE_LABELS: Record<EventType, string> = {
   performance: 'Spektakl',
   recording: 'Nagranie',
   education: 'Edukacja',
+  chamber_concert: 'Koncert kameralny',
+  festival: 'Festiwal',
+  gala: 'Gala',
+  masterclass: 'Warsztaty',
+  audition: 'Przesłuchanie',
+  meeting: 'Zebranie zespołu',
+  soundcheck: 'Próba akustyczna',
+  travel: 'Przejazd',
 };
 
 export const EVENT_TYPE_COLORS: Record<EventType, string> = {
@@ -32,6 +48,14 @@ export const EVENT_TYPE_COLORS: Record<EventType, string> = {
   performance: '#c026d3',
   recording: '#64748b',
   education: '#2563eb',
+  chamber_concert: '#7c3aed',
+  festival: '#16a34a',
+  gala: '#ca8a04',
+  masterclass: '#0284c7',
+  audition: '#4d7c0f',
+  meeting: '#1e293b',
+  soundcheck: '#9a3412',
+  travel: '#78716c',
 };
 
 /** Braki zwracane przez publikację sezonu (`missing`). */
@@ -46,12 +70,17 @@ export const SEASON_FIELD_LABELS: Record<string, string> = {
   departure_time: 'godzina wyjazdu',
 };
 
-export function eventColor(event: Pick<CalendarEvent, 'event_type' | 'role'>): string {
+export const AWAY_CONCERT_COLOR = '#e11d48';
+
+type ColoredEvent = Pick<CalendarEvent, 'event_type' | 'role'> & { place_kind?: PlaceKind | null };
+
+export function eventColor(event: ColoredEvent): string {
+  if (event.role === 'concert' && event.place_kind === 'away' && (!event.event_type || event.event_type === 'concert')) return AWAY_CONCERT_COLOR;
   if (event.event_type) return EVENT_TYPE_COLORS[event.event_type];
   return event.role === 'education' ? EVENT_TYPE_COLORS.education : EVENT_TYPE_COLORS.concert;
 }
 
-export function eventTint(event: Pick<CalendarEvent, 'event_type' | 'role'>, alpha = 0.1): string {
+export function eventTint(event: ColoredEvent, alpha = 0.1): string {
   const hex = eventColor(event).slice(1);
   const [r, g, b] = [0, 2, 4].map(offset => parseInt(hex.slice(offset, offset + 2), 16));
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;

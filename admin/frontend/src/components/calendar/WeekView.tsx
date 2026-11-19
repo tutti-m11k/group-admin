@@ -153,7 +153,7 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
         <div style={{ minWidth: isMobile ? '900px' : 'auto', display: 'flex', flexDirection: 'column', height: '800px' }}>
           
           {/* Header - Days */}
-          <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, 1fr)', borderBottom: '1px solid rgba(0,0,0,0.05)', background: '#fcfcfc' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, minmax(0, 1fr))', borderBottom: '1px solid rgba(0,0,0,0.05)', background: '#fcfcfc' }}>
             <div style={{ borderRight: '1px solid rgba(0,0,0,0.05)', background: 'rgba(0,0,0,0.02)' }}></div>
             {weekDays.map((dayDate, idx) => {
               const isToday = new Date().toDateString() === dayDate.toDateString();
@@ -172,7 +172,7 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
 
           {/* Scrollable Content */}
           <div style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, 1fr)', position: 'relative', minHeight: `${HOURS.length * HOUR_HEIGHT}px` }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, minmax(0, 1fr))', position: 'relative', minHeight: `${HOURS.length * HOUR_HEIGHT}px` }}>
               
               {/* Hour Labels */}
               <div style={{ borderRight: '1px solid rgba(0,0,0,0.05)', background: '#fcfcfc' }}>
@@ -198,7 +198,7 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
                       {/* Events */}
                       {dayEvents.map(event => (
                         <div key={event.id} style={getEventPlacement(event, dayEvents)}>
-                          <Tooltip content={`${eventTypeLabel(event)}${isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · ${cleanTitle(eventPlace(event))}`}>
+                          <Tooltip block content={`${eventTypeLabel(event)}${isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · ${cleanTitle(eventPlace(event))}`}>
                             <div 
                               onClick={() => onEventClick(event)}
                               style={{

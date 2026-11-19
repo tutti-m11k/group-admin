@@ -5,6 +5,7 @@ z `test_seasons.py` i `test_programs.py`. Seed używa prawdziwego sezonu 2026/20
 """
 
 import json
+import urllib.error
 import uuid
 from io import BytesIO
 
@@ -230,6 +231,39 @@ def test_apply_is_idempotent_and_records_published_changes(monkeypatch):
         assert section.event_date.isoformat() == "2063-11-18"
     finally:
         db.close()
+
+
+def test_source_outage_and_broken_settings_leave_the_calendar(monkeypatch):
+    org_id = _org_id()
+    inspector = _headers("inspektor")
+    season = _season(inspector, org_id, 2064)
+    facility = _facility(org_id)
+    settings_url = f"/admin/seasons/{season['id']}/import-settings"
+    assert client.put(settings_url, headers=inspector, json=_settings(facility)).status_code == 200
+
+    def outage(*_args, **_kwargs):
+        raise urllib.error.URLError("timeout")
+
+    monkeypatch.setattr("services.calendar_management.sources.filharmonia_dolnoslaska.urllib.request.urlopen", outage)
+    blocked = client.post(f"/admin/seasons/{season['id']}/import/preview", headers=inspector, json={"source": "website"})
+    assert blocked.status_code == 422
+    assert "Excela" in blocked.json()["detail"] and "bez zmian" in blocked.json()["detail"]
+
+    from models import Season
+
+    db = SessionLocal()
+    row = db.get(Season, season["id"])
+    row.import_settings_json = "{to nie jest json"
+    db.commit()
+    db.close()
+    broken = client.post(
+        f"/admin/seasons/{season['id']}/import/preview",
+        headers=inspector,
+        json={"source": "rows", "rows": [_row("cala-2064", "2064-11-13")]},
+    )
+    assert broken.status_code == 422 and "Zapisz je ponownie" in broken.json()["detail"]
+    assert client.get("/admin/events", headers=inspector).status_code == 200
+    assert client.put(settings_url, headers=inspector, json=_settings(facility)).status_code == 200
 
 
 def test_settings_security_and_bulk_edit(monkeypatch):

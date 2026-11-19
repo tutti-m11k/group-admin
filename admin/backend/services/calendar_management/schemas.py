@@ -10,6 +10,14 @@ EventType = Literal[
     "performance",
     "recording",
     "education",
+    "chamber_concert",
+    "festival",
+    "gala",
+    "masterclass",
+    "audition",
+    "meeting",
+    "soundcheck",
+    "travel",
 ]
 PlaceKind = Literal["on_site", "away"]
 TEXT_FIELDS = ("series", "venue_name", "address", "postal_code", "city", "dress_code")

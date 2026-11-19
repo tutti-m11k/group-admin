@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from database import get_db
 from models import Event
+from models.institution import StaffMember
 from models.workforce import (
     AvailabilitySlot,
     Contract,
@@ -474,7 +475,26 @@ def list_event_engagements(event_id: int, db: Session = Depends(get_db), admin=D
     )
     for row in rows:
         _require_org_access(db, admin, row.position.organization_id)
-    return [_engagement_out(row) for row in rows]
+    user_ids = {row.performer.user_id for row in rows if row.performer and row.performer.user_id}
+    employment = {}
+    if user_ids:
+        staff = (
+            db.query(StaffMember.organization_id, StaffMember.user_id, StaffMember.employment_type)
+            .filter(
+                StaffMember.organization_id.in_({row.position.organization_id for row in rows}),
+                StaffMember.user_id.in_(user_ids),
+                StaffMember.status == "active",
+            )
+            .all()
+        )
+        employment = {(org_id, user_id): kind for org_id, user_id, kind in staff}
+    result = []
+    for row in rows:
+        out = _engagement_out(row)
+        if row.performer:
+            out["employment_type"] = employment.get((row.position.organization_id, row.performer.user_id))
+        result.append(out)
+    return result
 
 
 @admin_router.post("/engagements/{engagement_id}/cancel", response_model=EngagementOut)

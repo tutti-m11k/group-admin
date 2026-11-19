@@ -150,7 +150,7 @@ export default function MonthView({ date, events, onEventClick, onDayClick }: Mo
                         }}
                       />
                     ) : (
-                      <Tooltip key={event.id} content={`${eventTypeLabel(event)}${isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · ${cleanTitle(eventPlace(event))}`}>
+                      <Tooltip key={event.id} block content={`${eventTypeLabel(event)}${isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · ${cleanTitle(eventPlace(event))}`}>
                         <div 
                           onClick={(e) => {
                             e.stopPropagation();
