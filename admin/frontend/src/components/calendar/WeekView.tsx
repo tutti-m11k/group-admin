@@ -2,11 +2,13 @@
 
 import React, { useMemo, useState, useEffect } from 'react';
 import Tooltip from '@/components/ui/Tooltip';
+import type { CalendarEvent } from '@/types/calendar';
+import { eventColor, eventPlace, eventTint, eventTypeLabel, isCancelled, isChanged } from '@/types/calendar';
 
 interface WeekViewProps {
   date: Date;
-  events: any[];
-  onEventClick: (event: any) => void;
+  events: CalendarEvent[];
+  onEventClick: (event: CalendarEvent) => void;
 }
 
 const HOURS = Array.from({ length: 13 }, (_, i) => i + 8); // 8:00 to 20:00
@@ -53,7 +55,7 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
     }).sort((a, b) => a.start_time.localeCompare(b.start_time));
   };
 
-  const getEventPlacement = (event: any, dayEvents: any[]) => {
+  const getEventPlacement = (event: CalendarEvent, dayEvents: CalendarEvent[]) => {
     const startTimeStr = event.start_time.split(':').map(Number);
     const endTimeStr = event.end_time?.split(':').map(Number) || [startTimeStr[0] + 1, startTimeStr[1]];
     
@@ -118,18 +120,21 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
                         padding: '0.75rem',
                         borderRadius: '12px',
                         background: 'rgba(0,0,0,0.02)',
-                        borderLeft: `4px solid ${event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)'}`,
+                        borderLeft: `4px solid ${eventColor(event)}`,
+                        opacity: isCancelled(event) ? 0.55 : 1,
                         display: 'flex',
                         alignItems: 'center',
                         gap: '1rem'
                       }}
                     >
-                      <span style={{ fontSize: '0.85rem', fontWeight: 800, minWidth: '45px', color: event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)' }}>
+                      <span style={{ fontSize: '0.85rem', fontWeight: 800, minWidth: '45px', color: eventColor(event) }}>
                         {event.start_time.substring(0, 5)}
                       </span>
                       <div style={{ flex: 1 }}>
-                        <h4 style={{ fontSize: '0.85rem', fontWeight: 800, marginBottom: '2px' }}>{cleanTitle(event.title)}</h4>
-                        <p style={{ fontSize: '0.7rem', opacity: 0.5 }}>{event.location || cleanTitle(event.facility_name || event.facility_code)}</p>
+                        <h4 style={{ fontSize: '0.85rem', fontWeight: 800, marginBottom: '2px', textDecoration: isCancelled(event) ? 'line-through' : 'none' }}>{cleanTitle(event.title)}</h4>
+                        <p style={{ fontSize: '0.7rem', opacity: 0.5 }}>
+                          {eventTypeLabel(event)}{isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · {cleanTitle(eventPlace(event))}
+                        </p>
                       </div>
                     </div>
                   ))}
@@ -148,7 +153,7 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
         <div style={{ minWidth: isMobile ? '900px' : 'auto', display: 'flex', flexDirection: 'column', height: '800px' }}>
           
           {/* Header - Days */}
-          <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, 1fr)', borderBottom: '1px solid rgba(0,0,0,0.05)', background: '#fcfcfc' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, minmax(0, 1fr))', borderBottom: '1px solid rgba(0,0,0,0.05)', background: '#fcfcfc' }}>
             <div style={{ borderRight: '1px solid rgba(0,0,0,0.05)', background: 'rgba(0,0,0,0.02)' }}></div>
             {weekDays.map((dayDate, idx) => {
               const isToday = new Date().toDateString() === dayDate.toDateString();
@@ -167,7 +172,7 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
 
           {/* Scrollable Content */}
           <div style={{ flex: 1, overflowY: 'auto', position: 'relative' }}>
-            <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, 1fr)', position: 'relative', minHeight: `${HOURS.length * HOUR_HEIGHT}px` }}>
+            <div style={{ display: 'grid', gridTemplateColumns: '80px repeat(7, minmax(0, 1fr))', position: 'relative', minHeight: `${HOURS.length * HOUR_HEIGHT}px` }}>
               
               {/* Hour Labels */}
               <div style={{ borderRight: '1px solid rgba(0,0,0,0.05)', background: '#fcfcfc' }}>
@@ -193,14 +198,15 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
                       {/* Events */}
                       {dayEvents.map(event => (
                         <div key={event.id} style={getEventPlacement(event, dayEvents)}>
-                          <Tooltip content={`Miejsce: ${event.location || cleanTitle(event.facility_name || event.facility_code)}`}>
+                          <Tooltip block content={`${eventTypeLabel(event)}${isCancelled(event) ? ' · odwołane' : isChanged(event) ? ' · zmienione' : ''} · ${cleanTitle(eventPlace(event))}`}>
                             <div 
                               onClick={() => onEventClick(event)}
                               style={{
                                 padding: '6px 8px',
                                 borderRadius: '8px',
-                                background: event.role === 'education' ? 'rgba(37, 99, 235, 0.1)' : 'rgba(99, 102, 241, 0.1)',
-                                borderLeft: `4px solid ${event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)'}`,
+                                background: eventTint(event),
+                                borderLeft: `4px solid ${eventColor(event)}`,
+                                opacity: isCancelled(event) ? 0.5 : 1,
                                 cursor: 'pointer',
                                 transition: 'all 0.2s',
                                 zIndex: 10,
@@ -228,12 +234,13 @@ export default function WeekView({ date, events, onEventClick }: WeekViewProps) 
                                 <p style={{ 
                                     fontSize: '0.6rem', 
                                     fontWeight: 800, 
-                                    color: event.role === 'education' ? 'var(--primary-color)' : 'var(--accent-pink)',
+                                    color: eventColor(event),
                                     marginBottom: '2px'
                                 }}>
-                                    {event.start_time.substring(0, 5)}
+                                    {event.start_time.substring(0, 5)}{event.end_time ? `–${event.end_time.substring(0, 5)}` : ''}
+                                    {isChanged(event) && <span title="Zmienione po publikacji"> ●</span>}
                                 </p>
-                                <h4 style={{ fontSize: '0.75rem', fontWeight: 800, lineHeight: 1.1, color: '#333', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+                                <h4 style={{ fontSize: '0.75rem', fontWeight: 800, lineHeight: 1.1, color: '#333', overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', textDecoration: isCancelled(event) ? 'line-through' : 'none' }}>
                                   {cleanTitle(event.title)}
                                 </h4>
                               </div>

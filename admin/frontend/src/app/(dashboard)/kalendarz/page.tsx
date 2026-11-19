@@ -11,10 +11,31 @@ import PlanGenerator from '@/components/calendar/PlanGenerator';
 import ImportEventsModal from '@/components/calendar/ImportEventsModal';
 import EventTemplatesPanel from '@/components/calendar/EventTemplatesPanel';
 import BulkEventsModal from '@/components/calendar/BulkEventsModal';
+import SeasonBar, { ALL_EVENTS } from '@/components/calendar/SeasonBar';
+import SeasonModal from '@/components/calendar/SeasonModal';
 import CustomSelect from '@/components/ui/CustomSelect';
-import type { CalendarEvent, CalendarEventInput, EventTemplate, Facility } from '@/types/calendar';
+import type { CalendarEvent, CalendarEventInput, EventTemplate, Facility, InstitutionMe, Season } from '@/types/calendar';
 import { getErrorMessage } from '@/types/calendar';
 import styles from '@/components/calendar/CalendarManagement.module.css';
+
+interface OrganizationOption {
+  id: number;
+  name: string;
+}
+
+const SEASON_MANAGERS = ['inspector', 'director'];
+const SEASON_PUBLISHERS = [...SEASON_MANAGERS, 'artistic_director'];
+
+const todayIso = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+};
+
+function defaultSeasonId(seasons: Season[]): number {
+  const today = todayIso();
+  const current = seasons.find(season => season.starts_on <= today && today <= season.ends_on);
+  return (current ?? seasons[0])?.id ?? ALL_EVENTS;
+}
 
 export default function CalendarPage() {
   const [selectedCity, setSelectedCity] = useState('');
@@ -33,15 +54,26 @@ export default function CalendarPage() {
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isBulkEventsOpen, setIsBulkEventsOpen] = useState(false);
   const [facilities, setFacilities] = useState<Facility[]>([]);
+  const [organizations, setOrganizations] = useState<OrganizationOption[]>([]);
+  const [organizationId, setOrganizationId] = useState<number | null>(null);
+  const [seasons, setSeasons] = useState<Season[]>([]);
+  const [selectedSeasonId, setSelectedSeasonId] = useState<number | null>(null);
+  const [selectedSeries, setSelectedSeries] = useState('');
+  const [isSuperadmin, setIsSuperadmin] = useState(false);
+  const [me, setMe] = useState<InstitutionMe | null>(null);
+  const [seasonModal, setSeasonModal] = useState<{ season: Season | null } | null>(null);
+  const [dataVersion, setDataVersion] = useState(0);
 
   const loadData = useCallback(async () => {
     try {
       setLoading(true);
-      const [eventsData, facilitiesData, adminData, templatesData] = await Promise.all([
+      const [eventsData, facilitiesData, adminData, templatesData, seasonsData, organizationsData] = await Promise.all([
         api.calendar.list(),
         api.facilities.list(),
         auth.getMe(),
         api.eventTemplates.list(),
+        api.seasons.list(),
+        api.workforce.organizations.list() as Promise<OrganizationOption[]>,
       ]);
 
       // Enrich events with facility names
@@ -56,6 +88,14 @@ export default function CalendarPage() {
       setEvents(enrichedEvents);
       setFacilities(facilitiesData as Facility[]);
       setTemplates(templatesData);
+      setSeasons(seasonsData);
+      setOrganizations(organizationsData.map(({ id, name }) => ({ id, name })));
+      setOrganizationId(previous => previous
+        ?? seasonsData[0]?.organization_id
+        ?? organizationsData[0]?.id
+        ?? null);
+      setIsSuperadmin(adminData.role === 'superadmin');
+      setDataVersion(version => version + 1);
       
       // Default city logic - only on first load
       setSelectedCity(previous => previous || adminData.city || '');
@@ -73,6 +113,56 @@ export default function CalendarPage() {
     }, 0);
     return () => window.clearTimeout(timer);
   }, [loadData]);
+
+  useEffect(() => {
+    if (!organizationId) return;
+    let cancelled = false;
+    api.institution.me(organizationId)
+      .then(data => { if (!cancelled) setMe(data); })
+      .catch(() => { if (!cancelled) setMe(null); });
+    return () => { cancelled = true; };
+  }, [organizationId]);
+
+  const roles = new Set(me?.organization_id === organizationId ? me.roles : []);
+  const fullAccess = isSuperadmin || Boolean(me?.organization_id === organizationId && me.is_org_admin);
+  const canManageSeasons = fullAccess || SEASON_MANAGERS.some(role => roles.has(role));
+  const canPublishSeasons = fullAccess || SEASON_PUBLISHERS.some(role => roles.has(role));
+  const canEditSeasonEvents = canManageSeasons;
+
+  const orgSeasons = seasons.filter(season => season.organization_id === organizationId);
+  const activeSeasonId = selectedSeasonId ?? defaultSeasonId(orgSeasons);
+  const activeSeason = orgSeasons.find(season => season.id === activeSeasonId) ?? null;
+  const modalSeason = seasons.find(season => season.id === editingEvent?.season_id) ?? null;
+  const canAddInView = !activeSeason || canEditSeasonEvents;
+
+  const selectSeason = (seasonId: number) => {
+    setSelectedSeasonId(seasonId);
+    setSelectedSeries('');
+    const season = seasons.find(row => row.id === seasonId);
+    const today = todayIso();
+    if (season && (today < season.starts_on || today > season.ends_on)) {
+      setCurrentDate(new Date(`${season.starts_on}T00:00:00`));
+    }
+  };
+
+  const openEvent = (event: CalendarEvent) => {
+    setSelectedTemplate(null);
+    setEditingEvent(event);
+    setIsEventModalOpen(true);
+  };
+
+  const handleDayClick = (dateStr: string) => {
+    if (!activeSeason) {
+      openNewEvent(null, { event_date: dateStr });
+      return;
+    }
+    if (!canEditSeasonEvents) return;
+    if (dateStr < activeSeason.starts_on || dateStr > activeSeason.ends_on) {
+      showToast(`Ten dzień jest poza sezonem „${activeSeason.name}”`, 'info');
+      return;
+    }
+    openNewEvent(null, { event_date: dateStr, season_id: activeSeason.id });
+  };
 
   const loadTemplates = async () => {
     try {
@@ -165,12 +255,20 @@ export default function CalendarPage() {
     return `Tydzień: ${startStr} - ${endStr}`;
   };
 
+  const seasonEvents = activeSeason ? events.filter(event => event.season_id === activeSeason.id) : events;
+
   const availableCities = Array.from(
-    new Set(facilities.map(facility => facility.city).filter((city): city is string => Boolean(city))),
+    new Set([...facilities.map(facility => facility.city), ...seasonEvents.map(event => event.city)].filter((city): city is string => Boolean(city))),
   ).sort((a, b) => a.localeCompare(b, 'pl'));
 
-  const filteredEvents = events.filter(e => {
+  const availableSeries = Array.from(
+    new Set(seasonEvents.map(event => event.series).filter((series): series is string => Boolean(series))),
+  ).sort((a, b) => a.localeCompare(b, 'pl'));
+
+  const filteredEvents = seasonEvents.filter(e => {
+    if (selectedSeries && e.series !== selectedSeries) return false;
     if (!selectedCity) return true;
+    if (e.city) return e.city === selectedCity;
     // Koncerty nie mają kodu sali — dopasowujemy miasto po lokalizacji.
     if (e.role === 'concert') return (e.location || '').toLowerCase().includes(selectedCity.toLowerCase());
     
@@ -188,6 +286,7 @@ export default function CalendarPage() {
         </div>
         <div className="btn-group" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
           {workspace === 'calendar' && <>
+          {!activeSeason && <>
           <button className="btn" style={{ background: 'rgba(0,0,0,0.05)' }} onClick={() => setIsImportOpen(true)}>
             <span className="desktop-only">Import z Excela</span>
             <span className="mobile-only">Import</span>
@@ -200,10 +299,13 @@ export default function CalendarPage() {
             <span className="desktop-only">Serie i eksport</span>
             <span className="mobile-only">Więcej</span>
           </button>
-          <button className="btn btn-primary" onClick={() => openNewEvent()}>
-            <span className="desktop-only">+ Dodaj termin</span>
+          </>}
+          {canAddInView && (
+          <button className="btn btn-primary" onClick={() => openNewEvent(null, activeSeason ? { season_id: activeSeason.id } : undefined)}>
+            <span className="desktop-only">{activeSeason ? '+ Dodaj wydarzenie' : '+ Dodaj termin'}</span>
             <span className="mobile-only">+ Dodaj</span>
           </button>
+          )}
           </>}
         </div>
       </header>
@@ -214,6 +316,34 @@ export default function CalendarPage() {
       </div>
 
       {workspace === 'calendar' ? <>
+      {organizations.length > 1 && (
+        <div style={{ maxWidth: '320px', marginBottom: '0.75rem' }}>
+          <CustomSelect
+            options={organizations.map(organization => ({ id: organization.id, label: organization.name }))}
+            value={organizationId ?? ''}
+            onChange={value => { setOrganizationId(Number(value)); setSelectedSeasonId(null); setSelectedSeries(''); }}
+            placeholder="Wybierz organizację"
+            allowEmpty={false}
+          />
+        </div>
+      )}
+      {organizationId && (orgSeasons.length > 0 || canManageSeasons) && (
+        <SeasonBar
+          key={dataVersion}
+          seasons={orgSeasons}
+          selectedSeasonId={activeSeason?.id ?? ALL_EVENTS}
+          onSelect={selectSeason}
+          canManage={canManageSeasons}
+          canPublish={canPublishSeasons}
+          onCreate={() => setSeasonModal({ season: null })}
+          onEdit={season => setSeasonModal({ season })}
+          onPublished={loadData}
+          onOpenEvent={eventId => {
+            const event = events.find(row => row.id === eventId);
+            if (event) openEvent(event);
+          }}
+        />
+      )}
       <div className="glass calendar-nav" style={{ marginBottom: '1.5rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
           <div className="btn-group" style={{ background: 'rgba(0,0,0,0.05)', padding: '0.3rem', borderRadius: '14px', display: 'flex', gap: '0.2rem' }}>
@@ -245,6 +375,20 @@ export default function CalendarPage() {
             />
           </div>
 
+          {availableSeries.length > 0 && (
+            <div style={{ flex: 1, minWidth: '150px' }}>
+              <CustomSelect
+                options={[
+                  { id: '', label: 'Wszystkie cykle' },
+                  ...availableSeries.map(series => ({ id: series, label: series })),
+                ]}
+                value={selectedSeries}
+                onChange={(val) => setSelectedSeries(val as string)}
+                placeholder="Filtruj cykl"
+              />
+            </div>
+          )}
+
           <div className="btn-group" style={{ background: 'rgba(0,0,0,0.05)', padding: '0.3rem', borderRadius: '14px', display: 'flex', gap: '0.1rem' }}>
             <button onClick={() => setView('month')} className={`btn ${view === 'month' ? 'active' : ''}`} style={{ fontSize: '0.75rem', padding: '0.5rem 1.25rem', background: view === 'month' ? 'white' : 'transparent', color: view === 'month' ? 'var(--primary-color)' : 'inherit', border: 'none', boxShadow: view === 'month' ? '0 4px 10px rgba(0,0,0,0.05)' : 'none', borderRadius: '10px', fontWeight: view === 'month' ? 700 : 500 }}>
               <span className="desktop-only" style={{ fontSize: '0.8rem' }}>Miesiąc</span>
@@ -265,9 +409,9 @@ export default function CalendarPage() {
       <div style={{ minHeight: '600px' }} aria-busy={loading}>
         {loading && <div className="glass" style={{ padding: '4rem', textAlign: 'center', opacity: 0.55 }}>Ładowanie kalendarza…</div>}
         {!loading && <>
-        {view === 'month' && <MonthView date={currentDate} events={filteredEvents} onEventClick={(event: CalendarEvent) => { setSelectedTemplate(null); setEditingEvent(event); setIsEventModalOpen(true); }} onDayClick={(dateStr: string) => openNewEvent(null, { event_date: dateStr })} />}
-        {view === 'week' && <WeekView date={currentDate} events={filteredEvents} onEventClick={(event: CalendarEvent) => { setSelectedTemplate(null); setEditingEvent(event); setIsEventModalOpen(true); }} />}
-        {view === 'day' && <DayView date={currentDate} events={filteredEvents} onEventClick={(event: CalendarEvent) => { setSelectedTemplate(null); setEditingEvent(event); setIsEventModalOpen(true); }} />}
+        {view === 'month' && <MonthView date={currentDate} events={filteredEvents} onEventClick={openEvent} onDayClick={handleDayClick} />}
+        {view === 'week' && <WeekView date={currentDate} events={filteredEvents} onEventClick={openEvent} />}
+        {view === 'day' && <DayView date={currentDate} events={filteredEvents} onEventClick={openEvent} />}
         </>}
       </div>
       </> : (
@@ -277,26 +421,42 @@ export default function CalendarPage() {
           onRefresh={loadTemplates}
           onUseTemplate={(template) => {
             setWorkspace('calendar');
-            openNewEvent(template);
+            openNewEvent(template, activeSeason && canEditSeasonEvents ? { season_id: activeSeason.id } : undefined);
           }}
         />
       )}
 
       {isEventModalOpen && (
         <EventModal 
-          key={editingEvent?.id ? `event-${editingEvent.id}` : selectedTemplate ? `template-${selectedTemplate.id}` : `new-${editingEvent?.event_date ?? 'blank'}`}
+          key={editingEvent?.id ? `event-${editingEvent.id}` : `${selectedTemplate ? `template-${selectedTemplate.id}` : 'new'}-${editingEvent?.season_id ?? 'none'}-${editingEvent?.event_date ?? 'blank'}`}
           isOpen={isEventModalOpen}
           onClose={() => { setIsEventModalOpen(false); setSelectedTemplate(null); }}
           onSave={handleSaveEvent}
-          onDelete={editingEvent?.id ? () => handleDeleteEvent(editingEvent.id as number) : undefined}
+          onDelete={editingEvent?.id && modalSeason?.status !== 'published' ? () => handleDeleteEvent(editingEvent.id as number) : undefined}
           initialData={editingEvent}
           initialTemplate={selectedTemplate}
+          season={modalSeason}
+          readOnly={Boolean(modalSeason) && !canEditSeasonEvents}
           facilities={facilities}
           templates={templates}
           allEvents={events}
           onManageTemplates={() => {
             setIsEventModalOpen(false);
             setWorkspace('templates');
+          }}
+        />
+      )}
+
+      {seasonModal && (
+        <SeasonModal
+          season={seasonModal.season}
+          organizationId={organizationId}
+          onClose={() => setSeasonModal(null)}
+          onSaved={season => {
+            setSeasonModal(null);
+            setSelectedSeasonId(season.id);
+            showToast(seasonModal.season ? 'Zapisano sezon' : `Utworzono sezon „${season.name}”`, 'success');
+            void loadData();
           }}
         />
       )}

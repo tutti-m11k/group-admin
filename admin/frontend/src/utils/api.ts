@@ -1,4 +1,5 @@
-import type { BulkEventsInput, CalendarEvent, EventTemplate, EventTemplateInput } from '@/types/calendar';
+import type { BulkEventsInput, CalendarEvent, EventTemplate, EventTemplateInput, InstitutionMe, Season, SeasonInput } from '@/types/calendar';
+import type { EventProgram, EventRequirements, ProgramItemInput, SectionRequirementInput } from '@/types/programs';
 
 export const API_URL = '/api/backend';
 
@@ -122,6 +123,22 @@ export const api = {
       fd.append('file', file);
       return apiFetch('/admin/events/import', { method: 'POST', body: fd });
     },
+  },
+  seasons: {
+    list: (organizationId?: number) => apiFetch(`/admin/seasons${organizationId ? `?organization_id=${organizationId}` : ''}`) as Promise<Season[]>,
+    get: (id: number) => apiFetch(`/admin/seasons/${id}`) as Promise<Season>,
+    add: (data: SeasonInput) => apiFetch('/admin/seasons', { method: 'POST', body: JSON.stringify(data) }) as Promise<Season>,
+    update: (id: number, data: Partial<SeasonInput>) => apiFetch(`/admin/seasons/${id}`, { method: 'PATCH', body: JSON.stringify(data) }) as Promise<Season>,
+    publish: (id: number) => apiFetch(`/admin/seasons/${id}/publish`, { method: 'POST' }) as Promise<Season>,
+  },
+  institution: {
+    me: (organizationId: number) => apiFetch(`/admin/institution/organizations/${organizationId}/me`) as Promise<InstitutionMe>,
+  },
+  programs: {
+    get: (eventId: number) => apiFetch(`/admin/events/${eventId}/program`) as Promise<EventProgram>,
+    save: (eventId: number, items: ProgramItemInput[]) => apiFetch(`/admin/events/${eventId}/program`, { method: 'PUT', body: JSON.stringify({ items }) }) as Promise<EventProgram>,
+    requirements: (eventId: number) => apiFetch(`/admin/events/${eventId}/requirements`) as Promise<EventRequirements>,
+    saveRequirements: (eventId: number, items: SectionRequirementInput[]) => apiFetch(`/admin/events/${eventId}/requirements`, { method: 'PUT', body: JSON.stringify({ items }) }) as Promise<EventRequirements>,
   },
   eventTemplates: {
     list: (includeInactive = true) => apiFetch(`/admin/event-templates?include_inactive=${includeInactive}`) as Promise<EventTemplate[]>,

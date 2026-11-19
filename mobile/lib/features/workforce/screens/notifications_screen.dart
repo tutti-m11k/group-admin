@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/services/deep_links.dart';
@@ -18,13 +19,28 @@ class NotificationsScreen extends StatelessWidget {
     'day_plan' => Icons.view_timeline_outlined,
     'reminder' => Icons.alarm_outlined,
     'organization_invitation' => Icons.mail_outline,
+    'season_published' => Icons.calendar_month_outlined,
+    'event_changed' => Icons.edit_calendar_outlined,
+    'event_cancelled' => Icons.event_busy_outlined,
     _ => Icons.notifications_none_rounded,
   };
 
   Future<void> _open(BuildContext context, WorkforceNotificationModel item) async {
     final service = context.read<WorkforceService>();
+    final router = GoRouter.maybeOf(context);
     if (item.readAt == null) await service.markNotificationRead(item.id);
     final link = Uri.tryParse(item.link ?? '');
+    final appPath = link == null ? null : appPathFromUri(link);
+    if (appPath != null && router != null && context.mounted) {
+      if (appPath.startsWith('/dashboard?')) {
+        // Zakładka pulpitu jest pod tym ekranem: zamykamy go i ją przełączamy.
+        Navigator.of(context).pop();
+        router.go(appPath);
+      } else {
+        await router.push(appPath);
+      }
+      return;
+    }
     final inviteToken = link == null ? null : inviteTokenFromUri(link);
     if (inviteToken != null && context.mounted) {
       // Ten sam przebieg co deep link groupadmin://invite/{token}.

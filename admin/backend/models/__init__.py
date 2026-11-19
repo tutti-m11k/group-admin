@@ -2,7 +2,7 @@
 from .admin import Admin, AdminResetCode
 from .user import User, UserResetCode
 from .facility import Facility, FacilityNote, FacilityInstallment, FacilityDocument
-from .event import Event
+from .event import Event, EventChange, Season
 from .announcement import Announcement
 from .quiz import Quiz
 from .quiz_attempt import QuizAttempt
@@ -40,3 +40,4 @@ from .invitations import OrganizationInvitation
 from .document_templates import DocumentTemplate, IssuedDocument
 from .platform_sessions import PlatformRefreshToken, PlatformSession
 from .institution import InstitutionSection, StaffMember, StaffRole
+from .programs import EventProgramItem, EventSectionRequirement

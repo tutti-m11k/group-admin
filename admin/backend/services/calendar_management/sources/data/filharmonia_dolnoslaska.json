@@ -1,0 +1,1560 @@
+{
+  "source": "https://filharmoniadolnoslaska.pl/repertuar",
+  "events": [
+    {
+      "external_id": "992895@2026-11-06T19:00",
+      "title": "Odwieczne pieśni",
+      "starts_at": "2026-11-06T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Wojciech Koprowski",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Krzysztof Oprawka",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Marcelina Rucińska",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Przemysław Neumann",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Henryk Wieniawski",
+          "title": "Fantazja na tematy z opery „Faust” Gounoda op. 20"
+        },
+        {
+          "composer": "Henryk Wieniawski",
+          "title": "II Koncert skrzypcowy d-moll op. 22"
+        },
+        {
+          "composer": "Johannes Brahms",
+          "title": "Koncert skrzypcowy D-dur op. 77 cz. I Allegro non troppo"
+        },
+        {
+          "composer": "Mieczysław Karłowicz",
+          "title": "Poemat symfoniczny Odwieczne pieśni op. 10"
+        }
+      ]
+    },
+    {
+      "external_id": "974105@2026-11-08T10:00",
+      "title": "Strachy na lachy!",
+      "starts_at": "2026-11-08T10:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińska",
+          "role": "prowadzenie"
+        },
+        {
+          "name": "Anna Ludwicka-Mania",
+          "role": "prowadzenie"
+        },
+        {
+          "name": "Łukasz Schmidt",
+          "role": "saksofon, gitara basowa"
+        },
+        {
+          "name": "Mateusz Wójcik",
+          "role": "pianino cyfrowe"
+        },
+        {
+          "name": "Hubert Cel",
+          "role": "instrumenty perkusyjne"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "974105@2026-11-08T12:00",
+      "title": "Strachy na lachy!",
+      "starts_at": "2026-11-08T12:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińska",
+          "role": "prowadzenie"
+        },
+        {
+          "name": "Anna Ludwicka-Mania",
+          "role": "prowadzenie"
+        },
+        {
+          "name": "Łukasz Schmidt",
+          "role": "saksofon, gitara basowa"
+        },
+        {
+          "name": "Mateusz Wójcik",
+          "role": "pianino cyfrowe"
+        },
+        {
+          "name": "Hubert Cel",
+          "role": "instrumenty perkusyjne"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "962539@2026-11-10T17:00",
+      "title": "Koncert PSM I i II st. \"Viva Patria Polonia\"",
+      "starts_at": "2026-11-10T17:00",
+      "series": "Koncert szkoły muzycznej",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [],
+      "program": []
+    },
+    {
+      "external_id": "1003898@2026-11-10T20:00",
+      "title": "À la chasse!",
+      "starts_at": "2026-11-10T20:00",
+      "series": "Koncert kameralny",
+      "room": "Sala kameralna",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Michał Szczerba",
+          "role": "waltornia"
+        },
+        {
+          "name": "Ignacy Styba-Holajn",
+          "role": "waltornia"
+        },
+        {
+          "name": "Mateusz Kubat",
+          "role": "waltornia"
+        },
+        {
+          "name": "Franciszek Czech",
+          "role": "waltornia"
+        },
+        {
+          "name": "Wioletta Fluda-Tkaczyk",
+          "role": "fortepian"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Nikołaj Czerepnin",
+          "title": "La Chasse nr 3 ze zbioru 6 kwartetów waltorniowych op. 35"
+        },
+        {
+          "composer": "Gilbert Vinter",
+          "title": "Hunter’s Moon"
+        },
+        {
+          "composer": "Eugène Bozza",
+          "title": "Sur les cimes"
+        },
+        {
+          "composer": "Robert Schumann",
+          "title": "Adagio und Allegro"
+        },
+        {
+          "composer": "Jean Françaix",
+          "title": "Divertimento"
+        },
+        {
+          "composer": "Paul Dukas",
+          "title": "Villanelle"
+        },
+        {
+          "composer": "Trygve Madsen",
+          "title": "Sonata for horn and piano"
+        }
+      ]
+    },
+    {
+      "external_id": "992900@2026-11-13T19:00",
+      "title": "Hollywood Concerto",
+      "starts_at": "2026-11-13T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Chopin Piano Duo",
+          "role": "w składzie:"
+        },
+        {
+          "name": "Anna Boczar, Bartłomiej Kominek",
+          "role": null
+        },
+        {
+          "name": "Tomasz Widłak",
+          "role": "fortepian"
+        },
+        {
+          "name": "Patryk Pająk",
+          "role": "fortepian"
+        },
+        {
+          "name": "Maciej Jonczyk",
+          "role": "fortepian"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Marek Wroniszewski",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Peter Hope",
+          "title": "Hollywood Concerto na dwa fortepiany i orkiestrę"
+        },
+        {
+          "composer": "Francis Poulenc",
+          "title": "Koncert na dwa fortepiany i orkiestrę d-moll FP 61"
+        },
+        {
+          "composer": "Ludwig van Beethoven",
+          "title": "III Koncert fortepianowy c-moll op. 37"
+        }
+      ]
+    },
+    {
+      "external_id": "1003918@2026-11-14T18:00",
+      "title": "Wielobarwny",
+      "starts_at": "2026-11-14T18:00",
+      "series": "Koncert kameralny",
+      "room": "Sala kameralna",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Krzysztof Fiedukiewicz",
+          "role": "fagot"
+        },
+        {
+          "name": "Kacper Batko",
+          "role": "fagot"
+        },
+        {
+          "name": "Martyna Żukowska",
+          "role": "fagot"
+        },
+        {
+          "name": "Dagmara Niedziela",
+          "role": "fortepian"
+        },
+        {
+          "name": "Weronika Mantur",
+          "role": "fagot"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Jan Václav Kalivoda",
+          "title": "Morceau de Salon na fagot i fortepian op. 230"
+        },
+        {
+          "composer": "François-René Gebauer",
+          "title": "6 Arii z opery „Cyrulik sewilski” Gioacchina Rossiniego na dwa fagoty"
+        },
+        {
+          "composer": "Aleksander Tansman",
+          "title": "Sonatina na fagot i fortepian"
+        },
+        {
+          "composer": "Camille Saint-Saëns",
+          "title": "Sonata na fagot i fortepian op. 168"
+        },
+        {
+          "composer": "Wolfgang Amadeus Mozart",
+          "title": "Sonata fagotowa K. 292 (wersja na dwa fagoty)"
+        },
+        {
+          "composer": "Carl Maria von Weber",
+          "title": "Andante i Rondo węgierskie op. 35 (wersja na fagot i fortepian)"
+        },
+        {
+          "composer": "Gabriel Fauré",
+          "title": "Pavane (ar. na cztery fagoty – Guy du Cheyron)"
+        },
+        {
+          "composer": "John Coltrane",
+          "title": "My favorite things (ar. na cztery fagoty – Alexandre Silvério)"
+        }
+      ]
+    },
+    {
+      "external_id": "977469@2026-11-15T12:00",
+      "title": "Najpiękniejsza ze wszystkich jest muzyka polska",
+      "starts_at": "2026-11-15T12:00",
+      "series": "Koncert Gordonowski",
+      "room": "Sala kameralna",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Zuzanna GrzelakAgnieszka EjsmontMonika PietruszewskaJoanna LiszkaRóża Wysocka",
+          "role": "prowadzenie prowadzenie obój, rożek angielski fagot, kontrafagot pianino"
+        }
+      ],
+      "program": [
+        {
+          "composer": "",
+          "title": "Wojciech Kilar - Polonez z filmu Pan Tadeusz Stanisław Moniuszko - Trzech Budrysów Zygmunt Noskowski - Krakowiak melancholijny z Cyklu Dwa Tańce Polskie op. 23Zygmunt Noskowski - Mazurek z Cyklu Dwa Tańce Polskie op. 23 Adam Walaciński - Oberek z filmu Czterej Pancerni i pies Henryk Wieniawski - Kujawiak Fryderyk Chopin - Nokturn Es-dur op. 9 nr 2Fryderyk Chopin - Walc a-moll op. posth.Stanisław Moniuszko - Prząśniczka Grażyna Bacewicz - Romans Fabian Tymolski - Ostatni Mazur Polskie melodie ludowe: Płynie Wisła, Czerwone Jabłuszko, Krakowiaczek jeden, Przybyli ułani oraz rytmiczanki zgodne z MLT E.E.Gordona"
+        }
+      ]
+    },
+    {
+      "external_id": "1003904@2026-11-16T19:00",
+      "title": "Różycki kameralnie",
+      "starts_at": "2026-11-16T19:00",
+      "series": "Koncert kameralny",
+      "room": "Sala kameralna",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Tomasz Strahl Robert Morawski Hanna PozorskaMarta Gębska-WiercińskaSeweryn Kosiorowski Dominik Gawarkiewicz Józef Domżał",
+          "role": "wiolonczela fortepian skrzypce skrzypce altówka wiolonczela fortepian"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Ludomir Różycki",
+          "title": "Dwie Melodie na wiolonczelę i fortepian op. 5 Sonata wiolonczelowa a-moll op. 10 Kwintet fortepianowy c-moll op. 35"
+        }
+      ]
+    },
+    {
+      "external_id": "977418@2026-11-19T19:00",
+      "title": "Pamiętasz, była jesień",
+      "starts_at": "2026-11-19T19:00",
+      "series": "Zdrojowe Czwartki z Filharmonią",
+      "room": "Zdrojowy Teatr Animacji",
+      "place_kind": "away",
+      "address": "Park Zdrojowy 1",
+      "postal_code": "58-560",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Daria Wyrostek-Pelc",
+          "role": "wokal"
+        },
+        {
+          "name": "Krzysztof Lewicki",
+          "role": "fortepian"
+        },
+        {
+          "name": "Grzegorz Wasiak",
+          "role": "gitara basowa, gitara elektryczna"
+        },
+        {
+          "name": "Konrad Sobieszczuk",
+          "role": "perkusja"
+        }
+      ],
+      "program": [
+        {
+          "composer": "W programie utwory z repertuaru m.in. Nataszy Zylskiej, Czesława Niemena, Stinga i zespołu Myslovitz.",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "external_id": "992902@2026-11-20T19:00",
+      "title": "Zakończenie 25. Ogólnopolskiego Festiwalu \"Gwiazdy Promują\"",
+      "starts_at": "2026-11-20T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Jarosław Nadrzycki",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Urszula Pniewska",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Witold Waszkiewicz",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Antoni Kowalczyk",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Marek Wroniszewski",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Ludwig van Beethoven",
+          "title": "Romance na skrzypce i orkiestrę G-dur op. 40 nr 1"
+        },
+        {
+          "composer": "Mieczysław Karłowicz",
+          "title": "Koncert skrzypcowy A-dur op. 8 cz. I Allegro moderato"
+        },
+        {
+          "composer": "Jean Sibelius",
+          "title": "Koncert skrzypcowy d-moll op. 47 cz. 1"
+        },
+        {
+          "composer": "Franz Waxman",
+          "title": "Carmen Fantasie"
+        },
+        {
+          "composer": "Ludwig van Beethoven",
+          "title": "IV Symfonia B-dur op. 60"
+        }
+      ]
+    },
+    {
+      "external_id": "977420@2026-11-21T18:00",
+      "title": "Nowowiejski Niepodległej",
+      "starts_at": "2026-11-21T18:00",
+      "series": "Koncert chóralny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Chór Mieszany przy Filharmonii DolnośląskiejAnna Sipak",
+          "role": "chórmistrzyni"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Feliks Nowowiejski",
+          "title": "RotaPieśni morskie op. 42 (wybrane części)Straż nad BałtykiemHej, na morze!Na straży morza polskiegoNad roztoczami bałtyckich wódŚwięto Morza"
+        },
+        {
+          "composer": "Inne pieśni patriotyczne w opracowaniach na chór mieszany ks. H. Chamskiego, K. Mroszczyka, S. Głowackiego, J. Świdra i E. Gabryś",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "external_id": "998391@2026-11-27T19:00",
+      "title": "L'occasione fa il ladro",
+      "starts_at": "2026-11-27T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Anna Juraszek, Adriana Masiak",
+          "role": "Berenice"
+        },
+        {
+          "name": "Magdalena Balaszczuk, Hanna Pluta",
+          "role": "Ernestina"
+        },
+        {
+          "name": "Mateusz Hęś, Paweł Leja",
+          "role": "Alberto"
+        },
+        {
+          "name": "Rafał Mleczek, Tymur Kulive",
+          "role": "Don Eusebio"
+        },
+        {
+          "name": "Mikołaj Dyka, Adam Pacyno",
+          "role": "Don Parmenione"
+        },
+        {
+          "name": "Krystian Bąk, Adam Starck",
+          "role": "Martino"
+        },
+        {
+          "name": "Hanna Marasz-Fiugajska",
+          "role": "reżyseria"
+        },
+        {
+          "name": "Marek Wroniszewski",
+          "role": "dyrygent, kierownictwo muzyczne"
+        },
+        {
+          "name": "Zuzanna Ostropolska-Nalewaja",
+          "role": "kostiumy, scenografia"
+        },
+        {
+          "name": "Mateusz Słowikowski, Aleksandra Orłukowicz, Katarzyna Falana",
+          "role": "korepetytorzy, współpraca muzyczna"
+        },
+        {
+          "name": "Elżbieta Lejman-Krzysztyniak",
+          "role": "choreografia"
+        },
+        {
+          "name": "Piotr Rzeszutek",
+          "role": "reżyseria świateł, projekcje multimedialne"
+        },
+        {
+          "name": "Joanna Lenart",
+          "role": "produkcja"
+        },
+        {
+          "name": "Piotr Łykowski",
+          "role": "projekcja napisów"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Gioacchino Rossini",
+          "title": "L'occasione fa il ladro (Okazja czyni złodzieja)"
+        }
+      ]
+    },
+    {
+      "external_id": "977421@2026-12-04T19:00",
+      "title": "Corelli – Vivaldi – Twardowski",
+      "starts_at": "2026-12-04T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Kwintet Orkiestry Symfonicznej Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Aleksandra Głuch",
+          "role": "skrzypce, prowadzenie"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Arcangelo Corelli",
+          "title": "Concerto grosso g-moll op. 6 nr 8"
+        },
+        {
+          "composer": "Antonio Vivaldi",
+          "title": "Koncert f-moll „Zima” op. 8 nr 4 RV 297 z cyklu Cztery pory roku"
+        },
+        {
+          "composer": "Romuald Twardowski",
+          "title": "Koncert staropolski"
+        },
+        {
+          "composer": "Antonio Vivaldi",
+          "title": "Koncert na smyczki g-moll RV. 156Concerto alla rustica"
+        },
+        {
+          "composer": "Anonim",
+          "title": "Symphonia de Nativitate"
+        }
+      ]
+    },
+    {
+      "external_id": "977423@2026-12-06T10:00",
+      "title": "Świąteczna podróż",
+      "starts_at": "2026-12-06T10:00",
+      "series": "Wydarzenie inne",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Bartłomiej Adamczak",
+          "role": null
+        },
+        {
+          "name": "Tomasz Olczak",
+          "role": null
+        },
+        {
+          "name": "Żaneta Baczyńska",
+          "role": null
+        },
+        {
+          "name": "Agnieszka Gołaszewska",
+          "role": null
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "977423@2026-12-06T12:00",
+      "title": "Świąteczna podróż",
+      "starts_at": "2026-12-06T12:00",
+      "series": "Wydarzenie inne",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Bartłomiej Adamczak",
+          "role": null
+        },
+        {
+          "name": "Tomasz Olczak",
+          "role": null
+        },
+        {
+          "name": "Żaneta Baczyńska",
+          "role": null
+        },
+        {
+          "name": "Agnieszka Gołaszewska",
+          "role": null
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "962541@2026-12-11T19:00",
+      "title": "\"Nie tylko o miłości\". Koncert Zbigniewa Zamachowskiego",
+      "starts_at": "2026-12-11T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Zbigniew Zamachowski",
+          "role": "śpiew, słowo"
+        },
+        {
+          "name": "Roman Hudaszek",
+          "role": "fortepian"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Marek Wroniszewski",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "",
+          "title": "W programie autorskie utwory z repertuaru Zbigniewa Zamachowskiego oraz piosenki m.in. Agnieszki Osieckiej, Jaromíra Nohavicy, Jeremiego Przybory, Jerzego Wasowskiego i Stinga."
+        }
+      ]
+    },
+    {
+      "external_id": "974014@2026-12-12T19:00",
+      "title": "Łukasz Krupiński – recital fortepianowy",
+      "starts_at": "2026-12-12T19:00",
+      "series": "Koncert kameralny",
+      "room": "Sala kameralna",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Łukasz Krupiński",
+          "role": "fortepian"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Robert Schumann",
+          "title": "Kreisleriana op. 16"
+        },
+        {
+          "composer": "Fryderyk Chopin",
+          "title": "Mazurek f-moll op. 63 nr 2Nokturn F-dur op. 15 nr 1Etiuda c-moll op. 10 nr 12Fantazja f-moll op. 49"
+        }
+      ]
+    },
+    {
+      "external_id": "974111@2026-12-13T10:00",
+      "title": "Święta w tarapatach",
+      "starts_at": "2026-12-13T10:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińskazespół kameralny",
+          "role": "prowadzenie"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "974111@2026-12-13T12:00",
+      "title": "Święta w tarapatach",
+      "starts_at": "2026-12-13T12:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińskazespół kameralny",
+          "role": "prowadzenie"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "962543@2026-12-16T17:00",
+      "title": "Koncert świąteczny PSM I i II st.",
+      "starts_at": "2026-12-16T17:00",
+      "series": "Koncert szkoły muzycznej",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [],
+      "program": []
+    },
+    {
+      "external_id": "977419@2026-12-17T19:00",
+      "title": "Wśród nocnej...",
+      "starts_at": "2026-12-17T19:00",
+      "series": "Zdrojowe Czwartki z Filharmonią",
+      "room": "Zdrojowy Teatr Animacji",
+      "place_kind": "away",
+      "address": "Park Zdrojowy 1",
+      "postal_code": "58-560",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Joanna Moryc",
+          "role": "sopran"
+        },
+        {
+          "name": "Anna Skóra",
+          "role": "mezzosopran"
+        },
+        {
+          "name": "Róża Wysocka",
+          "role": "fortepian"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Piotr Naaruk, Buddy Greene",
+          "title": "Mario czy Ty wiesz"
+        },
+        {
+          "composer": "Agata Miklaszewska, Maryna Miklaszewska, Janusz Stokłosa",
+          "title": "Uciekali"
+        },
+        {
+          "composer": "Teofil Lenartowicz, Jan Karol Gall",
+          "title": "Mizerna cicha"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Gdy śliczna panna"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Wśród nocnej ciszy"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Pójdźmy wszyscy do stajenki"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Lulajże Jezuniu"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Oj maluśki, maluśki"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Przybieżeli do Betlejem"
+        },
+        {
+          "composer": "tekst tradycyjny, Lubomir Szopińsk",
+          "title": "i Do szopy hej pasterze"
+        },
+        {
+          "composer": "Alojzy Orszulok, Zygmunt Odelgiewicz",
+          "title": "O gwiazdo betlejemska"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Jezus malusieńki"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Gore gwiazda Jezusowi"
+        },
+        {
+          "composer": "Franz Xavier Gruber",
+          "title": "Cicha noc"
+        },
+        {
+          "composer": "Franciszek Karpiński, melodia tradycyjna",
+          "title": "Bóg się rodzi"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Jezusa narodzonego"
+        },
+        {
+          "composer": "Mateusz Jeż, Lubomir Szopiński",
+          "title": "Nie było miejsca dla ciebie"
+        },
+        {
+          "composer": "Wojciech Kejne, Włodzimierz Korcz",
+          "title": "Raz do roku"
+        },
+        {
+          "composer": "Magdalena Czapińska, Włodzimierz Korcz",
+          "title": "Okruchy po kolędzie"
+        },
+        {
+          "composer": "Mirosław Ortyński, Jarosław Baran",
+          "title": "Skrzypi wóz"
+        },
+        {
+          "composer": "melodia tradycyjna",
+          "title": "Lulaj, lulaj boże dziecię"
+        },
+        {
+          "composer": "Ernest Bryll, Włodzimierz Korcz",
+          "title": "Anioł mówił do chłopaków"
+        },
+        {
+          "composer": "Elżbieta Buczyńska, Jarosław Piątkowski",
+          "title": "Jadą kolędnicy"
+        },
+        {
+          "composer": "Krzysztof Jaślar, Jan Łojan, Zbigniew Górny",
+          "title": ""
+        },
+        {
+          "composer": "",
+          "title": "Znak pokoju"
+        }
+      ]
+    },
+    {
+      "external_id": "974015@2026-12-19T19:00",
+      "title": "Eliasz – oratorium",
+      "starts_at": "2026-12-19T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Hanna Sosnowska-Bill",
+          "role": "sopran"
+        },
+        {
+          "name": "Aleksandra Opała",
+          "role": "mezzosopran"
+        },
+        {
+          "name": "Sebastian Mach",
+          "role": "tenor"
+        },
+        {
+          "name": "Paweł Konik",
+          "role": "bas/baryton"
+        },
+        {
+          "name": "Wrocławski Chór Żeński",
+          "role": null
+        },
+        {
+          "name": "Męski Zespół Wokalny „I Signori”",
+          "role": null
+        },
+        {
+          "name": "Izabela Polakowska-Rybska",
+          "role": "przygotowanie chórów"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Agnieszka Franków-Żelazny",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Felix Mendelssohn-Bartholdy",
+          "title": "Oratorium Eliasz op. 70"
+        }
+      ]
+    },
+    {
+      "external_id": "977470@2026-12-20T12:00",
+      "title": "Zimowa opowieść – rodzinne kolędowanie",
+      "starts_at": "2026-12-20T12:00",
+      "series": "Koncert Gordonowski",
+      "room": "Sala kameralna",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [],
+      "program": []
+    },
+    {
+      "external_id": "977424@2026-12-20T17:00",
+      "title": "Gaudete!",
+      "starts_at": "2026-12-20T17:00",
+      "series": "Koncert chóralny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Chór Mieszany przy Filharmonii DolnośląskiejAnna Sipak",
+          "role": "chórmistrzyni"
+        }
+      ],
+      "program": [
+        {
+          "composer": "",
+          "title": "opr. Stanisław Niewiadomski Wśród nocnej ciszy opr. John F. Wade Adeste Fideles opr. Autor nieznany Oj Maluśki, Maluśki opr. Tomasz Flasza Tryumfy opr. Mateusz Pospieszalski Gdy się Chrystus rodzi opr. Wojciech Szaliński Jezus malusieńki opr. Wojciech Szaliński Bracia, patrzcie jeno opr. Józef Świder Lulajże Jezuniu opr. Wojciech Szaliński Mizerna cicha opr. Tomasz Flasza Przystąpmy do szopy opr. Paweł Bębenek Gdy śliczna Panna opr. Józef Świder Mędrcy świata opr. Ks. M. Krawczyk My też pastuszkowie opr. Stanisław Szczyciński Hej, hej, lelija! opr. Stanisław Niewiadomski W dzień Bożego narodzenia opr. Andrzej Nikodemowicz Dnia jednego o północy opr. Mykoła Łeontowycz Szczedrik sł. Joseph Mohr, muz. Franz Xaver Gruber, opr. Piotr Pałka Cicha noc"
+        }
+      ]
+    },
+    {
+      "external_id": "962544@2026-12-30T19:00",
+      "title": "Koncert sylwestrowy",
+      "starts_at": "2026-12-30T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Paulina Stekla",
+          "role": "wokal"
+        },
+        {
+          "name": "Piotr Wrombel",
+          "role": "fortepian"
+        },
+        {
+          "name": "Robert Murakowski",
+          "role": "trąbka"
+        },
+        {
+          "name": "Paweł Gusnar",
+          "role": "saksofon, flet"
+        },
+        {
+          "name": "Andrzej Święs",
+          "role": "kontrabas, gitara basowa"
+        },
+        {
+          "name": "Sebastian Frankiewicz",
+          "role": "perkusja"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Marek Wroniszewski",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Jeremi Przybora / Jerzy Wasowski",
+          "title": "Na całej połaci śnieg"
+        },
+        {
+          "composer": "Pharrell Williams",
+          "title": "Happy"
+        },
+        {
+          "composer": "Newton Mendonça / Antônio Carlos Jobim",
+          "title": "Desafinado"
+        },
+        {
+          "composer": "Ira Gershwin / George Gershwin / Frank Sinatra",
+          "title": "A Foggy Day"
+        },
+        {
+          "composer": "Stephen Sondheim / Leonard Bernstein",
+          "title": "Somewhere"
+        },
+        {
+          "composer": "Yip Harburg / Harold Arlen",
+          "title": "Somewhere Over the Rainbow"
+        },
+        {
+          "composer": "Stevie Wonder",
+          "title": "Isn’t She Lovely"
+        },
+        {
+          "composer": "Stevie Wonder",
+          "title": "Overjoyed"
+        },
+        {
+          "composer": "Jacek Cygan / Krzesimir Dębski",
+          "title": "Czas nas uczy pogody"
+        },
+        {
+          "composer": "Jan Ptaszyn Wróblewski / Agnieszka Osiecka",
+          "title": "Zielono mi"
+        },
+        {
+          "composer": "Krzysztof Komeda",
+          "title": "Rosemary’s baby"
+        },
+        {
+          "composer": "George Gershwin",
+          "title": "Summertime"
+        },
+        {
+          "composer": "Eden Ahbez / Nat King Cole",
+          "title": "Nature Boy"
+        }
+      ]
+    },
+    {
+      "external_id": "1015655@2027-01-08T19:00",
+      "title": "Bluess meets Big Band",
+      "starts_at": "2027-01-08T19:00",
+      "series": "Koncert jazzowy",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Jacek Jaguś",
+          "role": "wokal"
+        },
+        {
+          "name": "Aneta Kolendo",
+          "role": "wokal"
+        },
+        {
+          "name": "Joanna Liszka",
+          "role": "wokal"
+        },
+        {
+          "name": "Big Band Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Artur Nowak",
+          "role": "lider"
+        }
+      ],
+      "program": [
+        {
+          "composer": "",
+          "title": "W programie standardy jazzu, bluesa i swingu w aranżacjach na big band."
+        }
+      ]
+    },
+    {
+      "external_id": "974190@2027-01-10T10:00",
+      "title": "Zaśpiewam, zatańczę (i zjem pomarańczę)",
+      "starts_at": "2027-01-10T10:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińskazespół kameralny",
+          "role": "prowadzenie"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "974190@2027-01-10T12:00",
+      "title": "Zaśpiewam, zatańczę (i zjem pomarańczę)",
+      "starts_at": "2027-01-10T12:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińskazespół kameralny",
+          "role": "prowadzenie"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": " Koncert Karnawałowo-Świąteczny PSM im. Janiny Garści@2027-01-13T17:00",
+      "title": "Koncert Karnawałowo-Świąteczny PSM im. Janiny Garści",
+      "starts_at": "2027-01-13T17:00",
+      "series": "Koncert szkoły muzycznej",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [],
+      "program": []
+    },
+    {
+      "external_id": "1013672@2027-01-15T19:00",
+      "title": "Marszałkowska Gala Noworoczna",
+      "starts_at": "2027-01-15T19:00",
+      "series": "Koncert nadzwyczajny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Mateusz Maniak",
+          "role": "perkusja, instr. perkusyjne"
+        },
+        {
+          "name": "Jakub Olejnik",
+          "role": "kontrabas, gitara basowa"
+        },
+        {
+          "name": "Łukasz Perek",
+          "role": "fortepian, instrumenty klawiszowe, aranżacje orkiestrowe"
+        },
+        {
+          "name": "Tomasz Pruchnicki",
+          "role": "saksofony"
+        },
+        {
+          "name": "Bartłomiej Tełewiak",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Violetta Kapcewicz",
+          "role": "śpiew"
+        },
+        {
+          "name": "Paulina Gołębiowska",
+          "role": "śpiew"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "1013783@2027-01-21T19:00",
+      "title": "W szampańskim humorze",
+      "starts_at": "2027-01-21T19:00",
+      "series": "Zdrojowe Czwartki z Filharmonią",
+      "room": "Zdrojowy Teatr Animacji",
+      "place_kind": "away",
+      "address": "Park Zdrojowy 1",
+      "postal_code": "58-560",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Adam Woźniak",
+          "role": "baryton"
+        },
+        {
+          "name": "Joanna Szabla",
+          "role": "sopran"
+        },
+        {
+          "name": "Katarzyna Neugebauer",
+          "role": "fortepian"
+        }
+      ],
+      "program": [
+        {
+          "composer": "W repertuarze arie, duety i numery instrumentalne z oper i operetek m.in. W.A. Mozarta, G. Verdiego, G. Bizeta, Ch. Gounoda, P. Mascagniego i I. Kálmána.",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "external_id": "1016521@2027-01-29T19:00",
+      "title": "Ring and Scapular",
+      "starts_at": "2027-01-29T19:00",
+      "series": "Koncert jazzowy",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Piotr Baron Quintet",
+          "role": "w składzie:"
+        },
+        {
+          "name": "Piotr Baron",
+          "role": "saksofon tenorowy, klarnet basowy"
+        },
+        {
+          "name": "Robert Majewski",
+          "role": "trąbka, flugelhorn"
+        },
+        {
+          "name": "Michał Tokaj",
+          "role": "fortepian"
+        },
+        {
+          "name": "Maciej Adamczak",
+          "role": "kontrabas, gitara basowa"
+        },
+        {
+          "name": "Łukasz Żyta",
+          "role": "perkusja"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Piotr Baron",
+          "title": "Suita jazzowa Ring and Scapular"
+        }
+      ]
+    },
+    {
+      "external_id": "Wielkie arie operowe@2027-02-05T19:00",
+      "title": "Wielkie arie operowe",
+      "starts_at": "2027-02-05T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Joanna Woś",
+          "role": "sopran"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Mirosław Jacek Błaszczyk",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "W repertuarze arie z oper G. Pucciniego, G. Verdiego i Ch. Gounoda.",
+          "title": ""
+        }
+      ]
+    },
+    {
+      "external_id": "974194@2027-02-07T10:00",
+      "title": "W cyrkowym namiocie...",
+      "starts_at": "2027-02-07T10:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińskazespół kameralny",
+          "role": "prowadzenie"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "974194@2027-02-07T12:00",
+      "title": "W cyrkowym namiocie...",
+      "starts_at": "2027-02-07T12:00",
+      "series": "Niedzielny poranek muzyczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Marta Sowińskazespół kameralny",
+          "role": "prowadzenie"
+        }
+      ],
+      "program": []
+    },
+    {
+      "external_id": "Koncert semestralny PSM I i II st. im. Stanisława Moniuszki@2027-02-10T17:00",
+      "title": "Koncert semestralny PSM I i II st. im. Stanisława Moniuszki",
+      "starts_at": "2027-02-10T17:00",
+      "series": "Koncert szkoły muzycznej",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [],
+      "program": []
+    },
+    {
+      "external_id": "Olinto – Szostakowicz – Brahms @2027-02-12T19:00",
+      "title": "Olinto – Szostakowicz – Brahms",
+      "starts_at": "2027-02-12T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Constanza PrincipeSeweryn WróbelClaudio Cohen",
+          "role": "fortepian trąbka dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Mario Olinto",
+          "title": "Abertura Brasileira"
+        },
+        {
+          "composer": "Dymitr Szostakowicz",
+          "title": "I Koncert c-moll na fortepian, trąbkę i orkiestrę smyczkową op. 35"
+        },
+        {
+          "composer": "Johannes Brahms",
+          "title": "II Symfonia D-dur op. 73"
+        }
+      ]
+    },
+    {
+      "external_id": "Pamięci Mistrza – Soyka w kobiecym wydaniu@2027-02-18T19:00",
+      "title": "Pamięci Mistrza – Soyka w kobiecym wydaniu",
+      "starts_at": "2027-02-18T19:00",
+      "series": "Zdrojowe Czwartki z Filharmonią",
+      "room": "Zdrojowy Teatr Animacji",
+      "place_kind": "away",
+      "address": "Park Zdrojowy 1",
+      "postal_code": "58-560",
+      "city": "Jelenia Góra",
+      "orchestra": false,
+      "performers": [
+        {
+          "name": "Ewelina Gorayska",
+          "role": "wokal"
+        },
+        {
+          "name": "Piotr Michalak",
+          "role": "instrumenty klawiszowe"
+        },
+        {
+          "name": "Piotr Sypień",
+          "role": "gitara basowa"
+        },
+        {
+          "name": "Paweł Ostrowski",
+          "role": "perkusja"
+        },
+        {
+          "name": "Łukasz Schmidt",
+          "role": "gitara/saksofon"
+        }
+      ],
+      "program": [
+        {
+          "composer": "",
+          "title": "sł. Przemysław Lembicz, muz. Nick Cave Wprost w ramiona mesł. i muz. Stanisław Soyka Kiedy jesteś taka bliskasł. i muz. Stanisław Soyka Niebo – oczekiwanie naszesł. i muz. Stanisław Soyka Tolerancjasł. i muz. Stanisław Soyka Cud niepamięcisł. i muz. Stanisław Soyka Niech całują cię moje oczysł. i muz. Stanisław Soyka Są na tym świecie rzeczysł. Edward Fiszer, muz. Czesław Niemen Stoję w okniesł. i muz. Stanisław Soyka I już i tylesł. Jacek Cygan, muz. Krzesimir Dębski Czas nas uczy pogodysł. i muz. Stanisław Soyka Zależy misł. i muz. Stanisław Soyka Twój ja jestem twójsł. Jacek Grań, muz. Czesław Niemen Wiem że nie wróciszsł. i muz. Phil Collins Another Day in Paradise"
+        }
+      ]
+    },
+    {
+      "external_id": "Händel – Ravel – Wesołowski@2027-02-19T19:00",
+      "title": "Händel – Ravel – Wesołowski",
+      "starts_at": "2027-02-19T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Chór Mieszany przy Filharmonii DolnośląskiejOrkiestra Symfoniczna Filharmonii Dolnośląskiej Adam Wesołowski",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Georg Friedrich Händel",
+          "title": "Muzyka na wodzie HWV 348–350"
+        },
+        {
+          "composer": "Maurice Ravel / Adam Wesołowski",
+          "title": "Bolero „multimedialne”"
+        },
+        {
+          "composer": "Adam Wesołowski",
+          "title": "Symfonia wody"
+        }
+      ]
+    },
+    {
+      "external_id": "Eroica@2027-02-26T19:00",
+      "title": "Eroica",
+      "starts_at": "2027-02-26T19:00",
+      "series": "Koncert symfoniczny",
+      "room": "Sala koncertowa im. Stefana Strahla",
+      "place_kind": "on_site",
+      "address": "ul. Józefa Piłsudskiego 60",
+      "postal_code": "58-500",
+      "city": "Jelenia Góra",
+      "orchestra": true,
+      "performers": [
+        {
+          "name": "Andrey Baranov",
+          "role": "skrzypce"
+        },
+        {
+          "name": "Meehae Ryo",
+          "role": "wiolonczela"
+        },
+        {
+          "name": "Jungwon Jin",
+          "role": "fortepian"
+        },
+        {
+          "name": "Orkiestra Symfoniczna Filharmonii Dolnośląskiej",
+          "role": null
+        },
+        {
+          "name": "Brian Liao",
+          "role": "dyrygent"
+        }
+      ],
+      "program": [
+        {
+          "composer": "Ludwig van Beethoven",
+          "title": "Uwertura Egmont op. 84 Koncert potrójny C-dur op. 56 III Symfonia Es-dur „Eroica” op. 55"
+        }
+      ]
+    }
+  ]
+}

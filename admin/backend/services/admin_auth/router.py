@@ -1,7 +1,8 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from fastapi import BackgroundTasks
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
+from pydantic import ValidationError
 from services.admin_auth.logic import (
     logout_admin,
     create_admin,
@@ -22,13 +23,13 @@ from services.admin_auth.schemas import (
     WorkerUpdate,
     WorkerOut
 )
-from utils.security import get_current_admin, require_superadmin
+from utils.security import ADMIN_SCHEME_NAME, get_current_admin, require_superadmin
 from utils.rate_limit import rate_limit
 from config import RATE_LIMIT_LOGIN_PER_MIN, RATE_LIMIT_RESET_PER_MIN
 from database import get_db
 
 router = APIRouter(prefix="/admin", tags=["Admin Auth"])
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="admin/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/admin/login/form", scheme_name=ADMIN_SCHEME_NAME)
 
 
 @router.post("/login", response_model=AdminTokenResponse, dependencies=[Depends(rate_limit(RATE_LIMIT_LOGIN_PER_MIN, 60, scope="admin_login"))])
@@ -37,6 +38,16 @@ def login(
     db: Session = Depends(get_db)
 ):
     return login_admin(data, db)
+
+
+@router.post("/login/form", include_in_schema=False, dependencies=[Depends(rate_limit(RATE_LIMIT_LOGIN_PER_MIN, 60, scope="admin_login"))])
+def login_form(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    """Logowanie z okna „Authorize” w /docs: OAuth2 wysyła formularz, a nie JSON."""
+    try:
+        data = AdminLoginRequest(email=form.username, password=form.password)
+    except ValidationError:
+        raise HTTPException(status_code=422, detail="Podaj poprawny e-mail i hasło.")
+    return {**login_admin(data, db), "token_type": "bearer"}
 
 @router.post("/logout")
 def logout(

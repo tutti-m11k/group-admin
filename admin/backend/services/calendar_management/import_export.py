@@ -4,6 +4,7 @@ from io import BytesIO
 
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Font, PatternFill, Alignment
+from openpyxl.utils import get_column_letter
 from openpyxl.worksheet.datavalidation import DataValidation
 from sqlalchemy.orm import Session
 
@@ -26,6 +27,18 @@ COLUMNS = [
     ("facility_code", "Kod placówki (dla edukacji)"),
     ("link", "Link (opcjonalnie)"),
     ("description", "Opis / Program"),
+    ("event_type", "Rodzaj (koncert, edukacja, próba sekcyjna, próba tutti, próba generalna)"),
+    ("series", "Cykl"),
+    ("place_kind", "Miejsce (sala / wyjazd)"),
+    ("venue_name", "Nazwa miejsca (wyjazd)"),
+    ("address", "Adres"),
+    ("postal_code", "Kod pocztowy"),
+    ("city", "Miasto"),
+    ("end_time", "Godzina zakończenia (GG:MM)"),
+    ("departure_time", "Godzina wyjazdu (GG:MM)"),
+    ("dress_code", "Strój"),
+    ("program", "Program (kompozytor – tytuł w każdej linii)"),
+    ("external_id", "Identyfikator (opcjonalnie)"),
 ]
 
 ROLE_ALIASES = {
@@ -55,7 +68,71 @@ HEADER_ALIASES = {
     "link (opcjonalnie)": "link",
     "opis": "description",
     "opis / program": "description",
-    "program": "description",
+    "rodzaj": "event_type",
+    "rodzaj (koncert, edukacja, próba sekcyjna, próba tutti, próba generalna)": "event_type",
+    "cykl": "series",
+    "miejsce": "place_kind",
+    "miejsce (sala / wyjazd)": "place_kind",
+    "nazwa miejsca": "venue_name",
+    "nazwa miejsca (wyjazd)": "venue_name",
+    "adres": "address",
+    "kod pocztowy": "postal_code",
+    "kod": "postal_code",
+    "miasto": "city",
+    "godzina zakończenia": "end_time",
+    "godzina zakonczenia": "end_time",
+    "godzina zakończenia (gg:mm)": "end_time",
+    "godzina wyjazdu": "departure_time",
+    "godzina wyjazdu (gg:mm)": "departure_time",
+    "strój": "dress_code",
+    "stroj": "dress_code",
+    "program (kompozytor – tytuł w każdej linii)": "program",
+    "program utworów": "program",
+    "identyfikator": "external_id",
+    "identyfikator (opcjonalnie)": "external_id",
+}
+
+# Samo „program” zostaje opisem starych plików. Nowa kolumna ma dłuższy nagłówek.
+HEADER_ALIASES["program"] = "description"
+
+EVENT_TYPE_ALIASES = {
+    "koncert": "concert",
+    "concert": "concert",
+    "spektakl": "performance",
+    "nagranie": "recording",
+    "edukacja": "education",
+    "edukacyjne": "education",
+    "education": "education",
+    "próba sekcyjna": "section_rehearsal",
+    "proba sekcyjna": "section_rehearsal",
+    "próba tutti": "tutti_rehearsal",
+    "proba tutti": "tutti_rehearsal",
+    "próba generalna": "dress_rehearsal",
+    "proba generalna": "dress_rehearsal",
+    "koncert kameralny": "chamber_concert",
+    "festiwal": "festival",
+    "gala": "gala",
+    "koncert okolicznościowy": "gala",
+    "koncert okolicznosciowy": "gala",
+    "warsztaty": "masterclass",
+    "kurs mistrzowski": "masterclass",
+    "przesłuchanie": "audition",
+    "przesluchanie": "audition",
+    "casting": "audition",
+    "zebranie": "meeting",
+    "zebranie zespołu": "meeting",
+    "zebranie zespolu": "meeting",
+    "próba akustyczna": "soundcheck",
+    "proba akustyczna": "soundcheck",
+    "wyjazd": "travel",
+    "przejazd": "travel",
+}
+PLACE_ALIASES = {
+    "sala": "on_site",
+    "na miejscu": "on_site",
+    "on_site": "on_site",
+    "wyjazd": "away",
+    "away": "away",
 }
 
 
@@ -80,9 +157,9 @@ def generate_import_template(db: Session, organization_ids: list[int] | None = N
     ws.row_dimensions[1].height = 32
     ws.freeze_panes = "A2"
 
-    widths = [30, 22, 16, 14, 26, 20, 30, 40]
+    widths = [30, 22, 16, 14, 26, 20, 30, 40, 36, 24, 22, 28, 28, 16, 16, 22, 18, 22, 42, 28]
     for col_idx, width in enumerate(widths, start=1):
-        ws.column_dimensions[chr(64 + col_idx)].width = width
+        ws.column_dimensions[get_column_letter(col_idx)].width = width
 
     # Przykładowy wiersz ułatwiający wypełnienie
     example_row = [
@@ -268,3 +345,87 @@ def parse_import_file(content: bytes, db: Session, organization_id: int | None =
 
     logger.info("Excel import: created=%d errors=%d", created, len(errors))
     return {"created": created, "errors": errors}
+
+
+def _program_lines(text: str) -> list[dict]:
+    items = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if " – " in line:
+            composer, title = line.split(" – ", 1)
+        elif " - " in line:
+            composer, title = line.split(" - ", 1)
+        else:
+            composer, title = "", line
+        items.append({"composer": composer.strip(), "title": title.strip()})
+    return items
+
+
+def read_import_rows(content: bytes) -> dict:
+    """Czyta szablon sezonu do podglądu importu. Nie tworzy wydarzeń."""
+    try:
+        wb = load_workbook(BytesIO(content), data_only=True)
+    except Exception:
+        return {"rows": [], "errors": [{"row": 0, "message": "Nie udało się odczytać pliku. Upewnij się, że to plik .xlsx."}]}
+
+    ws = wb[SHEET_NAME] if SHEET_NAME in wb.sheetnames else wb.worksheets[0]
+    header_row = next(ws.iter_rows(min_row=1, max_row=1), None)
+    if not header_row:
+        return {"rows": [], "errors": [{"row": 1, "message": "Arkusz jest pusty."}]}
+
+    col_map: dict[str, int] = {}
+    for cell in header_row:
+        if cell.value is None:
+            continue
+        key = HEADER_ALIASES.get(_strip_header(str(cell.value)))
+        if key:
+            col_map[key] = cell.column
+
+    rows = []
+    errors = []
+    for row in ws.iter_rows(min_row=2):
+        row_num = row[0].row
+        get = lambda key: row[col_map[key] - 1].value if key in col_map else None
+        title = _cell_text(get("title"))
+        if not any(_cell_text(get(key)) or get(key) for key in ("title", "event_date", "start_time", "role", "event_type")):
+            continue
+        event_date = _parse_date_cell(get("event_date"))
+        start_time = _parse_time_cell(get("start_time"))
+        if not title or not event_date or not start_time:
+            errors.append({"row": row_num, "message": "Wiersz wymaga tytułu, daty i godziny rozpoczęcia."})
+            continue
+        event_type = EVENT_TYPE_ALIASES.get(_cell_text(get("event_type")).lower())
+        if get("event_type") and not event_type:
+            errors.append({"row": row_num, "message": f"Nieznany rodzaj „{_cell_text(get('event_type'))}”."})
+            continue
+        if not event_type:
+            event_type = ROLE_ALIASES.get(_cell_text(get("role")).lower())
+        place_kind = PLACE_ALIASES.get(_cell_text(get("place_kind")).lower()) or None
+        start_text = start_time.strftime("%H:%M")
+        external_id = _cell_text(get("external_id")) or f"excel:{event_date.isoformat()}:{start_text}:{title}"
+        end_time = _parse_time_cell(get("end_time"))
+        departure = _parse_time_cell(get("departure_time"))
+        rows.append(
+            {
+                "external_id": external_id,
+                "title": title,
+                "event_date": event_date.isoformat(),
+                "start_time": start_text,
+                "end_time": end_time.strftime("%H:%M") if end_time else None,
+                "event_type": event_type,
+                "series": _cell_text(get("series")) or None,
+                "place_kind": place_kind,
+                "facility_code": _cell_text(get("facility_code")) or None,
+                "venue_name": _cell_text(get("venue_name")) or None,
+                "address": _cell_text(get("address")) or None,
+                "postal_code": _cell_text(get("postal_code")) or None,
+                "city": _cell_text(get("city")) or None,
+                "departure_time": departure.strftime("%H:%M") if departure else None,
+                "dress_code": _cell_text(get("dress_code")) or None,
+                "description": _cell_text(get("description")) or None,
+                "program": _program_lines(_cell_text(get("program"))),
+            }
+        )
+    return {"rows": rows, "errors": errors}

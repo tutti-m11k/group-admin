@@ -14,6 +14,9 @@ os.environ.setdefault("USER_SECRET_KEY", "test-user-secret-key-not-for-productio
 # Zmienne z docker-compose (seed demo, klucz gry) nie mogą wpływać na testy —
 # seed tworzył placówkę DEMO-001 z id=1, a inny klucz API psuł testy poziomów.
 os.environ["SEED_DEFAULTS"] = "0"
+# Mock z /config ma własny plik stanu w testach, żeby włączony lokalnie mock nie podmieniał odpowiedzi.
+os.environ["MOCK_CONFIG"] = "0"
+os.environ["MOCK_CONFIG_PATH"] = os.path.join(os.path.dirname(TEST_DB), "groupadmin-mock-config-test.json")
 os.environ["GAME_API_KEY"] = "test-game-api-key"
 if os.path.exists(TEST_DB):
     os.remove(TEST_DB)
