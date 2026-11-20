@@ -38,6 +38,7 @@ const menuGroups: MenuGroup[] = [
     title: 'Trasa i Produkcja',
     items: [
       { id: 'obsada', label: 'Obsada i składy', path: '/obsada', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2m7-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm13 10v-2a4 4 0 0 0-3-3.87m-4-12a4 4 0 0 1 0 7.75M18 8h4m-2-2v4' },
+      { id: 'sklady', label: 'Składy sekcji', path: '/sklady', icon: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM3 21v-2a4 4 0 0 1 4-4h4m4 2 2 2 4-4' },
       { id: 'kalendarz', label: 'Harmonogram trasy', path: '/kalendarz', icon: 'M19 4H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2m-3-2v4M8 2v4m-5 4h18' },
       { id: 'placowki', label: 'Karty sal i obiektów', path: '/placowki', icon: 'M19 21V5a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5' },
     ],

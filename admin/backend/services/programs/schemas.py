@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field, field_validator
 
@@ -11,6 +11,8 @@ def _blank_to_none(value):
 
 
 class ProgramItemIn(BaseModel):
+    # Istniejący utwór zachowuje id, a z nim wymagania nutowe i przypięte nuty.
+    id: Optional[int] = None
     composer: Optional[str] = Field(default=None, max_length=200)
     title: str = Field(min_length=1, max_length=255)
     duration_min: Optional[int] = Field(default=None, ge=1, le=600)
@@ -62,6 +64,22 @@ class RequirementOut(BaseModel):
     staff_count: int
     required_count: int
     notes: Optional[str]
+
+
+class SheetCellIn(BaseModel):
+    program_item_id: int
+    section_id: int
+    parts_count: int = Field(ge=0, le=100)
+    notes: Optional[str] = Field(default=None, max_length=1000)
+    status: Literal["missing", "ready"] = "missing"
+
+    _strip_notes = field_validator("notes", mode="before")(_blank_to_none)
+
+
+class SheetIn(BaseModel):
+    """Pełna lista komórek utwór × sekcja; komórka pominięta albo z 0 głosów znika."""
+
+    items: list[SheetCellIn] = Field(default_factory=list, max_length=2000)
 
 
 class RequirementsOut(BaseModel):

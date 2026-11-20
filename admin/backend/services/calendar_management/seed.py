@@ -1,8 +1,8 @@
-"""Sezon demo filharmonii: sale, ustawienia uzupełniania i import migawki repertuaru.
+"""Sezon demo filharmonii: sale, ustawienia uzupełniania, import migawki repertuaru, składy i nuty.
 
 Idempotentne. Przechodzi przez ten sam zapis co panel (`import/apply`), więc próby,
-program i wymagania powstają z ustawień sezonu, a nie z osobnej ścieżki.
-Składy i nuty dochodzą w PR 11. Seed Łukasza może wywołać:
+program, wymagania i szkice składów powstają z ustawień sezonu, a nie z osobnej ścieżki.
+Statusy składów i nuty demo dokłada `services.lineups.seed`. Seed Łukasza może wywołać:
 
     from services.calendar_management.seed import seed_events_and_lineups
     seed_events_and_lineups(db, organization)
@@ -14,6 +14,7 @@ from sqlalchemy.orm import Session
 
 from models import Facility
 from scripts.seed_demo_filharmonia import SECTIONS
+from services.lineups.seed import seed_lineups_and_sheets
 
 from .seasons import create_season, get_season
 from .season_fill import ImportRequest, ImportSettingsIn, apply_import, save_settings
@@ -137,4 +138,6 @@ def seed_events_and_lineups(db: Session, org) -> dict:
         None,
         ImportRequest(source="rows", origin=SOURCE, rows=load_snapshot()),
     )
-    return {"season_id": season.id, "facilities": halls, **summary}
+    lineups = seed_lineups_and_sheets(db, get_season(db, season.id))
+    db.commit()
+    return {"season_id": season.id, "facilities": halls, **summary, **lineups}

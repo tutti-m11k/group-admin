@@ -1,5 +1,6 @@
 import type { BulkEventsInput, CalendarEvent, EventTemplate, EventTemplateInput, InstitutionMe, Season, SeasonInput } from '@/types/calendar';
-import type { EventProgram, EventRequirements, ProgramItemInput, SectionRequirementInput } from '@/types/programs';
+import type { EventProgram, EventRequirements, EventSheetRequirements, ProgramItemInput, SectionRequirementInput, SheetCellInput } from '@/types/programs';
+import type { EventLineups, SeasonLineupOverview } from '@/types/lineups';
 
 export const API_URL = '/api/backend';
 
@@ -139,6 +140,24 @@ export const api = {
     save: (eventId: number, items: ProgramItemInput[]) => apiFetch(`/admin/events/${eventId}/program`, { method: 'PUT', body: JSON.stringify({ items }) }) as Promise<EventProgram>,
     requirements: (eventId: number) => apiFetch(`/admin/events/${eventId}/requirements`) as Promise<EventRequirements>,
     saveRequirements: (eventId: number, items: SectionRequirementInput[]) => apiFetch(`/admin/events/${eventId}/requirements`, { method: 'PUT', body: JSON.stringify({ items }) }) as Promise<EventRequirements>,
+    sheet: (eventId: number) => apiFetch(`/admin/events/${eventId}/sheet-requirements`) as Promise<EventSheetRequirements>,
+    saveSheet: (eventId: number, items: SheetCellInput[]) => apiFetch(`/admin/events/${eventId}/sheet-requirements`, { method: 'PUT', body: JSON.stringify({ items }) }) as Promise<EventSheetRequirements>,
+    uploadSheet: (eventId: number, data: { file: File; title: string; sectionId: number; programItemId: number }) => {
+      const fd = new FormData();
+      fd.append('file', data.file);
+      fd.append('title', data.title);
+      fd.append('material_type', 'part');
+      fd.append('section_id', String(data.sectionId));
+      fd.append('program_item_id', String(data.programItemId));
+      return apiFetch(`/admin/workforce/events/${eventId}/materials`, { method: 'POST', body: fd });
+    },
+  },
+  lineups: {
+    event: (eventId: number) => apiFetch(`/admin/lineups/events/${eventId}`) as Promise<EventLineups>,
+    saveMembers: (eventId: number, sectionId: number, staffIds: number[]) => apiFetch(`/admin/lineups/events/${eventId}/sections/${sectionId}`, { method: 'PUT', body: JSON.stringify({ staff_ids: staffIds }) }) as Promise<EventLineups>,
+    transition: (eventId: number, sectionId: number, action: 'submit' | 'approve' | 'publish') => apiFetch(`/admin/lineups/events/${eventId}/sections/${sectionId}/${action}`, { method: 'POST' }) as Promise<EventLineups>,
+    returnForChanges: (eventId: number, sectionId: number, note: string) => apiFetch(`/admin/lineups/events/${eventId}/sections/${sectionId}/return`, { method: 'POST', body: JSON.stringify({ note }) }) as Promise<EventLineups>,
+    seasonOverview: (seasonId: number) => apiFetch(`/admin/lineups/seasons/${seasonId}/overview`) as Promise<SeasonLineupOverview>,
   },
   eventTemplates: {
     list: (includeInactive = true) => apiFetch(`/admin/event-templates?include_inactive=${includeInactive}`) as Promise<EventTemplate[]>,

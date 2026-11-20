@@ -19,9 +19,10 @@ from sqlalchemy.orm import Session
 from models import Event, EventChange, Facility
 from models.event import ROLE_FOR_EVENT_TYPE
 from models.institution import InstitutionSection
+from models.workforce import ProductionMaterial
 from models.programs import EventProgramItem, EventSectionRequirement
 from services.institution.api import staff_for_admin
-from services.lineups.api import published_staff_ids
+from services.lineups.api import published_staff_ids, sync_lineups_with_requirements
 from services.notify.api import notify
 from services.programs.logic import _program_summary
 from utils.helpers import normalize_facility_code
@@ -645,8 +646,10 @@ def apply_import(db: Session, season, admin, request: ImportRequest) -> dict:
         else:
             updated += 1
         stored[event.external_id] = event
-        _write_program(event, item["program"])
+        _write_program(db, event, item["program"])
         _write_requirements(db, season, event, item["requirements"])
+        db.flush()
+        sync_lineups_with_requirements(db, event)
         for rehearsal in item["rehearsals"]:
             state = next(entry["status"] for entry in row["rehearsals"] if entry["external_id"] == rehearsal["external_id"])
             if state == "to_review":
@@ -759,13 +762,24 @@ def _record_change(db: Session, season, admin, event: Event, before: dict, after
     )
 
 
-def _write_program(event: Event, pairs: list[tuple[str, str]]) -> None:
-    event.program_items.clear()
+def _write_program(db: Session, event: Event, pairs: list[tuple[str, str]]) -> None:
+    # Utwory dopasowane po (kompozytor, tytuł) zachowują id, a z nim wymagania nutowe i PDF-y sekcji.
+    existing = {(item.composer or "", item.title): item for item in event.program_items}
     items = []
     for position, (composer, title) in enumerate(pairs, start=1):
-        item = EventProgramItem(position=position, composer=composer or None, title=title)
-        event.program_items.append(item)
+        item = existing.pop((composer or "", title), None)
+        if item is None:
+            item = EventProgramItem(composer=composer or None, title=title)
+            event.program_items.append(item)
+        item.position = position
         items.append(item)
+    removed = [item.id for item in existing.values() if item.id]
+    if removed:
+        db.query(ProductionMaterial).filter(ProductionMaterial.program_item_id.in_(removed)).update(
+            {ProductionMaterial.program_item_id: None}, synchronize_session=False
+        )
+    for item in existing.values():
+        event.program_items.remove(item)
     event.program = _program_summary(items)
 
 

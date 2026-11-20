@@ -34,6 +34,7 @@ from services.public_signup.router import router as public_signup_router
 from services.document_templates.router import router as document_templates_router, public_router as public_documents_router
 from services.institution.router import admin_router as institution_admin_router, user_router as institution_user_router
 from services.programs.router import router as programs_router
+from services.lineups.router import admin_router as lineups_admin_router, user_router as lineups_user_router
 from services.mock_config.middleware import mock_config_middleware
 from services.mock_config.router import router as mock_config_router
 
@@ -148,6 +149,8 @@ app.include_router(public_documents_router)
 app.include_router(institution_admin_router)
 app.include_router(institution_user_router)
 app.include_router(programs_router)
+app.include_router(lineups_admin_router)
+app.include_router(lineups_user_router)
 app.include_router(mock_config_router)
 
 

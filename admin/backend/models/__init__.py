@@ -40,4 +40,5 @@ from .invitations import OrganizationInvitation
 from .document_templates import DocumentTemplate, IssuedDocument
 from .platform_sessions import PlatformRefreshToken, PlatformSession
 from .institution import InstitutionSection, StaffMember, StaffRole
-from .programs import EventProgramItem, EventSectionRequirement
+from .programs import EventProgramItem, EventSectionRequirement, EventSheetRequirement
+from .lineups import LineupMember, LineupSection

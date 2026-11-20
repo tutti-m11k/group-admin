@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 
 from models import Event
 from models.programs import EventProgramItem, EventSectionRequirement
-from models.workforce import OrganizationMember
+from models.workforce import OrganizationMember, ProductionMaterial
 from services.institution.api import admin_roles, is_org_admin, list_sections, staff_for_admin
+from services.lineups.logic import sync_lineups_with_requirements
 
 # Właściciel/manager organizacji i superadmin mają dostęp zawsze (`is_org_admin`).
 PROGRAM_EDITORS = {"inspector", "artistic_director", "director"}
@@ -78,17 +79,23 @@ def _program_summary(items) -> str | None:
 
 def replace_program(db: Session, event: Event, items) -> Event:
     """Zastępuje program. `events.program` dostaje skrót tekstowy dla widoków, które czytają tylko tekst."""
-    event.program_items.clear()
+    existing = {row.id: row for row in event.program_items}
     for position, item in enumerate(items, start=1):
-        event.program_items.append(
-            EventProgramItem(
-                position=position,
-                composer=item.composer,
-                title=item.title,
-                duration_min=item.duration_min,
-                notes=item.notes,
-            )
+        row = existing.pop(item.id, None) if item.id is not None else None
+        if row is None:
+            row = EventProgramItem()
+            event.program_items.append(row)
+        row.position = position
+        row.composer = item.composer
+        row.title = item.title
+        row.duration_min = item.duration_min
+        row.notes = item.notes
+    if existing:
+        db.query(ProductionMaterial).filter(ProductionMaterial.program_item_id.in_(list(existing))).update(
+            {ProductionMaterial.program_item_id: None}, synchronize_session=False
         )
+    for row in existing.values():
+        event.program_items.remove(row)
     event.program = _program_summary(items)
     db.commit()
     db.refresh(event)
@@ -148,6 +155,8 @@ def replace_requirements(db: Session, event: Event, items) -> Event:
             event.section_requirements.append(
                 EventSectionRequirement(section_id=section_id, required_count=item.required_count, notes=item.notes)
             )
+    db.flush()
+    sync_lineups_with_requirements(db, event)
     db.commit()
     db.refresh(event)
     return event

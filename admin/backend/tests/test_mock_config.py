@@ -175,3 +175,47 @@ def test_staffing_empty_full_and_extras():
 
     client.put("/config/state", json={"calendar": "real", "staffing": "real"})
     assert "X-Mock-Mode" not in client.get("/admin/workforce/events/15/positions").headers
+
+
+def test_lineups_follow_mock_calendar():
+    from scripts.seed_demo_filharmonia import ADMIN_PASSWORD, EMAIL_DOMAIN, seed_demo_filharmonia
+
+    seed_demo_filharmonia()
+    login = client.post("/admin/login", json={"email": f"inspektor@{EMAIL_DOMAIN}", "password": ADMIN_PASSWORD})
+    inspector = {"Authorization": f"Bearer {login.json()['access_token']}"}
+    assert "X-Mock-Mode" not in client.get("/admin/lineups/seasons/9100/overview", headers=inspector).headers
+
+    client.put("/config/state", json={"calendar": "full"})
+    overview = client.get("/admin/lineups/seasons/9100/overview", headers=inspector)
+    assert overview.headers["X-Mock-Mode"] == "calendar:full"
+    body = overview.json()
+    assert body["season"]["id"] == 9100 and body["sections"] and body["events"]
+    statuses = {cell["status"] for event in body["events"] for cell in event["cells"].values()}
+    assert statuses == {"draft", "submitted", "approved", "published"}
+
+    event_id, section_id = next(
+        (event["id"], int(key))
+        for event in body["events"]
+        for key, cell in event["cells"].items()
+        if cell["status"] == "draft"
+    )
+    base = f"/admin/lineups/events/{event_id}/sections/{section_id}"
+    detail = client.get(f"/admin/lineups/events/{event_id}", headers=inspector).json()
+    section = next(row for row in detail["sections"] if row["section_id"] == section_id)
+    people = [row["staff_id"] for row in section["members"] + section["candidates"]]
+    assert client.put(base, headers=inspector, json={"staff_ids": [999999]}).status_code == 422
+    assert client.put(base, headers=inspector, json={"staff_ids": people[:2]}).status_code == 200
+    for action in ("submit", "approve"):
+        assert client.post(f"{base}/{action}", headers=inspector).status_code == 200
+    assert client.post(f"{base}/approve", headers=inspector).status_code == 409
+    assert client.post(f"{base}/return", headers=inspector, json={"note": " "}).status_code == 422
+    returned = client.post(f"{base}/return", headers=inspector, json={"note": "Zamień drugi pulpit"}).json()
+    row = next(row for row in returned["sections"] if row["section_id"] == section_id)
+    assert (row["status"], row["note"], len(row["members"])) == ("draft", "Zamień drugi pulpit", 2)
+    cell = client.get("/admin/lineups/seasons/9100/overview", headers=inspector).json()
+    assert next(event for event in cell["events"] if event["id"] == event_id)["cells"][str(section_id)]["filled"] == 2
+
+    client.put("/config/state", json={"calendar": "real"})
+    client.put("/config/state", json={"calendar": "full"})
+    detail = client.get(f"/admin/lineups/events/{event_id}", headers=inspector).json()
+    assert next(row for row in detail["sections"] if row["section_id"] == section_id)["note"] != "Zamień drugi pulpit"

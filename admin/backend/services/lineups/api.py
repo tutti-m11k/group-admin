@@ -1,8 +1,8 @@
 """Kontrakt K3: wydarzenia i składy dla innych modułów (Łukasz).
 
-Zaślepka etapu 1. `events_in_range` czyta kalendarz instytucji. Składy powstają
-w etapie 2, więc `event_lineup` i `published_staff_ids` zwracają puste wyniki,
-a `notify(..., {"event_id": n})` nadal nie ma odbiorców.
+`events_in_range` czyta kalendarz instytucji. `event_lineup` zwraca składy sekcji
+w każdym statusie, `published_staff_ids` tylko opublikowane; tego drugiego używa
+`notify(..., {"event_id": n})`.
 
 Czasy są w strefie Europe/Warsaw.
 """
@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 from sqlalchemy.orm import Session
 
 from models import Event
+from services.lineups import logic
 
 WARSAW = ZoneInfo("Europe/Warsaw")
 
@@ -54,10 +55,15 @@ def events_in_range(db: Session, org_id: int, start: date | datetime, end: date 
 
 
 def event_lineup(db: Session, event_id: int) -> dict[int, dict]:
-    """`{section_id: {status, required, staff_ids}}`. Pusto, dopóki nie ma tabel składów."""
-    return {}
+    """`{section_id: {status, required, staff_ids}}` dla każdej sekcji z wymaganiem składu."""
+    return logic.event_lineup(db, event_id)
 
 
 def published_staff_ids(db: Session, event_id: int) -> list[int]:
-    """Osoby z opublikowanego składu. Pusta lista, dopóki składy nie powstają."""
-    return []
+    """Osoby z opublikowanych składów sekcji wydarzenia."""
+    return logic.published_staff_ids(db, event_id)
+
+
+def sync_lineups_with_requirements(db: Session, event: Event) -> list[int]:
+    """Szkice składów dla sekcji z wymaganiem; wołać po zapisie wymagań. Nie robi commita."""
+    return logic.sync_lineups_with_requirements(db, event)

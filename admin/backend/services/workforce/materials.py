@@ -13,6 +13,8 @@ from sqlalchemy.orm import Session, joinedload
 
 from database import get_db
 from models import Event
+from models.institution import InstitutionSection
+from models.programs import EventProgramItem
 from models.workforce import (
     Engagement,
     EventPosition,
@@ -21,6 +23,9 @@ from models.workforce import (
     PerformerProfile,
     ProductionMaterial,
 )
+from services.institution.api import staff_for_user
+from services.lineups.logic import published_sections_for_staff
+from services.programs.sheet import mark_ready
 from utils.logger import logger
 from utils.object_storage import ObjectNotFoundError, ObjectStorage, private_download_response
 from utils.security import get_current_admin, get_current_user
@@ -161,6 +166,8 @@ async def upload_event_material(
     material_type: Literal["score", "part", "other"] = Form("part"),
     target_section: Optional[str] = Form(None),
     is_public_to_cast: bool = Form(True),
+    section_id: Optional[int] = Form(None),
+    program_item_id: Optional[int] = Form(None),
     file: UploadFile = File(...),
     db: Session = Depends(get_db),
     admin=Depends(get_current_admin),
@@ -173,8 +180,21 @@ async def upload_event_material(
     organization_id = event.organization_id
     _require_org_access(db, admin, organization_id)
 
+    if program_item_id is not None and not db.query(EventProgramItem).filter(
+        EventProgramItem.id == program_item_id, EventProgramItem.event_id == event_id
+    ).first():
+        raise HTTPException(status_code=422, detail="Utwór nie należy do programu tego wydarzenia")
     section = _normalize_section(target_section)
-    if section is not None:
+    if section_id is not None:
+        institution_section = (
+            db.query(InstitutionSection)
+            .filter(InstitutionSection.id == section_id, InstitutionSection.organization_id == organization_id)
+            .first()
+        )
+        if institution_section is None:
+            raise HTTPException(status_code=422, detail="Sekcja nie należy do tej instytucji")
+        section = institution_section.name
+    elif section is not None:
         positions = db.query(EventPosition).filter(EventPosition.event_id == event_id).all()
         known = {value.strip().casefold() for p in positions for value in (p.title, p.instrument) if value}
         if section.casefold() not in known:
@@ -207,12 +227,16 @@ async def upload_event_material(
         material_type=material_type,
         target_cast_type="musician",
         target_section=section,
+        section_id=section_id,
+        program_item_id=program_item_id,
         is_public_to_cast=is_public_to_cast,
         uploaded_by_admin_id=admin.id,
     )
     db.add(row)
     try:
         db.flush()
+        if section_id is not None and program_item_id is not None:
+            mark_ready(db, event_id, program_item_id, section_id)
         _audit(
             db,
             "material.uploaded",
@@ -292,9 +316,43 @@ def _visible_to(row: ProductionMaterial, positions: list[EventPosition]) -> bool
     )
 
 
+def _lineup_sections(db: Session, user_id: int, event_id: Optional[int] = None) -> dict[int, InstitutionSection]:
+    """Etatowy muzyk: `{event_id: sekcja}` z opublikowanych składów (MVP-25)."""
+    staff = staff_for_user(db, user_id)
+    if staff is None:
+        return {}
+    by_event = published_sections_for_staff(db, staff.id, event_id)
+    if not by_event:
+        return {}
+    sections = {
+        section.id: section
+        for section in db.query(InstitutionSection).filter(InstitutionSection.id.in_(set(by_event.values()))).all()
+    }
+    return {event: sections[section_id] for event, section_id in by_event.items() if section_id in sections}
+
+
+def _visible_to_lineup(row: ProductionMaterial, sections: dict[int, InstitutionSection]) -> bool:
+    if not row.is_public_to_cast or row.event_id is None or not row.storage_key:
+        return False
+    section = sections.get(row.event_id)
+    if section is None or section.organization_id != row.organization_id:
+        return False
+    if row.section_id is not None:
+        return row.section_id == section.id
+    target = _normalize_section(row.target_section)
+    return target is None or target.casefold() == section.name.casefold()
+
+
 def _performer_material_or_404(db: Session, user, material_id: int) -> ProductionMaterial:
     row = db.query(ProductionMaterial).filter(ProductionMaterial.id == material_id).first()
-    if not row or row.event_id is None or not _visible_to(row, _accepted_positions(db, user.id, row.event_id)):
+    if (
+        not row
+        or row.event_id is None
+        or not (
+            _visible_to(row, _accepted_positions(db, user.id, row.event_id))
+            or _visible_to_lineup(row, _lineup_sections(db, user.id, row.event_id))
+        )
+    ):
         raise HTTPException(status_code=404, detail="Nie znaleziono materiału")
     return row
 
@@ -306,7 +364,8 @@ def list_performer_materials(
     user=Depends(get_current_user),
 ):
     positions = _accepted_positions(db, user.id, event_id)
-    event_ids = {position.event_id for position in positions}
+    lineup_sections = _lineup_sections(db, user.id, event_id)
+    event_ids = {position.event_id for position in positions} | set(lineup_sections)
     if not event_ids:
         return []
     rows = (
@@ -319,7 +378,11 @@ def list_performer_materials(
         .order_by(ProductionMaterial.event_id.asc(), ProductionMaterial.created_at.asc(), ProductionMaterial.id.asc())
         .all()
     )
-    return [_performer_material_out(row) for row in rows if _visible_to(row, positions)]
+    return [
+        _performer_material_out(row)
+        for row in rows
+        if _visible_to(row, positions) or _visible_to_lineup(row, lineup_sections)
+    ]
 
 
 @user_router.get("/materials/{material_id}/file")

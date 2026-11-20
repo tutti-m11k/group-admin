@@ -396,6 +396,9 @@ class ProductionMaterial(Base):
     material_type = Column(String(50), nullable=False, default="score")  # score, part, script, rider, audio, other
     target_cast_type = Column(String(50), nullable=False, default="all")  # all, musician, actor, vocalist, dancer, tech_crew
     target_section = Column(String(100), nullable=True, index=True)  # np. Skrzypce I, Wiolonczele, Aktorzy Główni, Światło
+    # Nuty instytucji: sekcja z kartoteki i utwór z programu (migracja 20261117_m4).
+    section_id = Column(Integer, ForeignKey("institution_sections.id", ondelete="SET NULL"), nullable=True, index=True)
+    program_item_id = Column(Integer, ForeignKey("event_program_items.id", ondelete="SET NULL"), nullable=True, index=True)
     is_public_to_cast = Column(Boolean, nullable=False, default=True)
     uploaded_by_admin_id = Column(Integer, ForeignKey("admins.id", ondelete="SET NULL"), nullable=True)
     # Plik PDF w prywatnym storage (migracja 20261014_ad1); stare wpisy mają tylko file_relpath.

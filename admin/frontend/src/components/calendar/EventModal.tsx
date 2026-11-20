@@ -12,12 +12,14 @@ import { EVENT_TYPE_LABELS, eventColor, eventTypeLabel } from '@/types/calendar'
 import styles from './CalendarManagement.module.css';
 import EventProgramTab from './EventProgramTab';
 import EventRequirementsTab from './EventRequirementsTab';
+import EventSheetTab from './EventSheetTab';
 
-type EventTab = 'details' | 'program' | 'requirements';
+type EventTab = 'details' | 'program' | 'requirements' | 'sheet';
 const EVENT_TABS: { id: EventTab; label: string }[] = [
   { id: 'details', label: 'Szczegóły' },
   { id: 'program', label: 'Program' },
   { id: 'requirements', label: 'Wymagania składu' },
+  { id: 'sheet', label: 'Nuty' },
 ];
 
 interface EventModalProps {
@@ -388,6 +390,11 @@ export default function EventModal({
         {showTabs && visitedTabs.has('requirements') && (
           <div role="tabpanel" hidden={tab !== 'requirements'}>
             <EventRequirementsTab eventId={eventId} />
+          </div>
+        )}
+        {showTabs && tab === 'sheet' && (
+          <div role="tabpanel">
+            <EventSheetTab eventId={eventId} />
           </div>
         )}
 

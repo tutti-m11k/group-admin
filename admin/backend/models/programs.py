@@ -42,3 +42,26 @@ class EventSectionRequirement(Base):
     updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
 
     event = relationship("Event", backref=backref("section_requirements", cascade="all, delete-orphan"))
+
+
+SHEET_STATUSES = ("missing", "ready")
+
+
+class EventSheetRequirement(Base):
+    """Nuty potrzebne sekcji do utworu z programu (MVP-15). Migracja: 20261117_m4."""
+
+    __tablename__ = "event_sheet_requirements"
+    __table_args__ = (UniqueConstraint("program_item_id", "section_id", name="uq_sheet_requirement"),)
+
+    id = Column(Integer, primary_key=True)
+    event_id = Column(Integer, ForeignKey("events.id", ondelete="CASCADE"), nullable=False, index=True)
+    program_item_id = Column(Integer, ForeignKey("event_program_items.id", ondelete="CASCADE"), nullable=False, index=True)
+    section_id = Column(Integer, ForeignKey("institution_sections.id", ondelete="CASCADE"), nullable=False, index=True)
+    parts_count = Column(Integer, nullable=False, default=1)
+    notes = Column(Text, nullable=True)
+    status = Column(String(20), nullable=False, default="missing", server_default="missing")
+    updated_at = Column(DateTime(timezone=True), nullable=False, default=utcnow, onupdate=utcnow)
+
+    program_item = relationship(
+        "EventProgramItem", backref=backref("sheet_requirements", cascade="all, delete-orphan")
+    )

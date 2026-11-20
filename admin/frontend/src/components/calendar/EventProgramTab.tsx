@@ -8,6 +8,7 @@ import { api } from '@/utils/api';
 
 interface Row {
   key: number;
+  id?: number;
   composer: string;
   title: string;
   duration: string;
@@ -20,6 +21,7 @@ const emptyRow = (): Row => ({ key: nextKey++, composer: '', title: '', duration
 function rowsFrom(program: EventProgram): Row[] {
   return program.items.map(item => ({
     key: nextKey++,
+    id: item.id,
     composer: item.composer ?? '',
     title: item.title,
     duration: item.duration_min ? String(item.duration_min) : '',
@@ -75,6 +77,7 @@ export default function EventProgramTab({ eventId, legacyProgram }: { eventId: n
       return;
     }
     const items: ProgramItemInput[] = filled.map(row => ({
+      id: row.id,
       composer: row.composer.trim() || null,
       title: row.title.trim(),
       duration_min: Number(row.duration) > 0 ? Math.round(Number(row.duration)) : null,

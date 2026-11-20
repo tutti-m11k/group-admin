@@ -20,7 +20,7 @@ def available() -> bool:
 
 
 def _empty() -> dict:
-    return {"calendar": "real", "staffing": "real", "invites": []}
+    return {"calendar": "real", "staffing": "real", "invites": [], "lineups": {}}
 
 
 def reset() -> None:
@@ -33,6 +33,7 @@ def update(*, calendar: str | None = None, staffing: str | None = None) -> dict:
             if calendar not in CALENDAR_MODES:
                 raise ValueError("Kalendarz: rzeczywisty, pusty, pełny albo błąd")
             data["calendar"] = calendar
+            data["lineups"] = {}
         if staffing is not None:
             if staffing not in STAFFING_MODES:
                 raise ValueError("Obsada: rzeczywista, pusta, pełna albo z doangażami")
@@ -58,6 +59,15 @@ def cancel_invite(engagement_id: int) -> dict | None:
 
     _mutate(change)
     return cancelled[0] if cancelled else None
+
+
+def lineup_state() -> dict[str, dict]:
+    """Składy zmienione w panelu, klucz `event_id:section_id`."""
+    return _read()["lineups"]
+
+
+def save_lineup(key: str, state: dict) -> None:
+    _mutate(lambda data: data["lineups"].__setitem__(key, state))
 
 
 def invites_for(event_id: int) -> list[dict]:
@@ -90,7 +100,8 @@ def _read() -> dict:
     calendar = data.get("calendar") if data.get("calendar") in CALENDAR_MODES else "real"
     staffing = data.get("staffing") if data.get("staffing") in STAFFING_MODES else "real"
     invites = data.get("invites") if isinstance(data.get("invites"), list) else []
-    return {"calendar": calendar, "staffing": staffing, "invites": invites}
+    lineups = data.get("lineups") if isinstance(data.get("lineups"), dict) else {}
+    return {"calendar": calendar, "staffing": staffing, "invites": invites, "lineups": lineups}
 
 
 def _mutate(change) -> None:
@@ -104,6 +115,8 @@ def _mutate(change) -> None:
         data.setdefault("staffing", "real")
         if not isinstance(data.get("invites"), list):
             data["invites"] = []
+        if not isinstance(data.get("lineups"), dict):
+            data["lineups"] = {}
         change(data)
         if data.get("calendar") not in CALENDAR_MODES:
             data["calendar"] = "real"
@@ -111,6 +124,8 @@ def _mutate(change) -> None:
             data["staffing"] = "real"
         handle.seek(0)
         handle.truncate()
-        handle.write(json.dumps({"calendar": data["calendar"], "staffing": data["staffing"], "invites": data["invites"]}, ensure_ascii=False))
+        handle.write(json.dumps(
+            {key: data[key] for key in ("calendar", "staffing", "invites", "lineups")}, ensure_ascii=False
+        ))
         handle.flush()
         fcntl.flock(handle, fcntl.LOCK_UN)

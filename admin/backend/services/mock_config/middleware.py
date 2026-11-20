@@ -4,10 +4,15 @@ import re
 
 from fastapi.responses import JSONResponse
 
-from .payloads import admin_organization, calendar_body, extras_roster, mock_engagement, staffing_body_for
+from . import lineups as mock_lineups
+from .payloads import SEASON_ID, admin_organization, calendar_body, extras_roster, mock_engagement, staffing_body_for
 from .store import add_invite, available, cancel_invite, invites_for, modes
 
 _STAFFING = re.compile(r"^/admin/workforce/events/(\d+)/(positions|engagements|day-plan|hotels)$")
+_LINEUP_OVERVIEW = f"/admin/lineups/seasons/{SEASON_ID}/overview"
+_LINEUP_EVENT = re.compile(r"^/admin/lineups/events/(\d+)(?:/sections/(\d+)(?:/(submit|approve|publish|return))?)?$")
+# Wydarzenia mocka mają id od 10000, prawdziwe w dev są dużo niżej.
+_MOCK_EVENT_FLOOR = 10000
 _INVITE = re.compile(r"^/admin/workforce/positions/(\d+)/engagements$")
 _CANCEL = re.compile(r"^/admin/workforce/engagements/(\d+)/cancel$")
 # Pozycje z mocka mają id `event_id * 10 + n`, a wydarzenia mocka zaczynają się od 10000.
@@ -16,7 +21,24 @@ _MOCK_POSITION_FLOOR = 100000
 _MOCK_ENGAGEMENT_FLOOR = 1000000
 
 
+def _lineup_route(method: str, path: str) -> bool:
+    if path == _LINEUP_OVERVIEW:
+        return method == "GET"
+    match = _LINEUP_EVENT.fullmatch(path)
+    if not match or int(match.group(1)) < _MOCK_EVENT_FLOOR:
+        return False
+    if match.group(3):
+        return method == "POST"
+    if match.group(2):
+        return method in ("GET", "PUT")
+    return method == "GET"
+
+
 def _mocked_route(method: str, path: str, calendar: str, staffing: str) -> bool:
+    if path.startswith("/admin/lineups/"):
+        return calendar == "full" and _lineup_route(method, path)
+    if method == "PUT":
+        return False
     if method == "POST":
         invite = _INVITE.fullmatch(path)
         cancel = _CANCEL.fullmatch(path)
@@ -29,7 +51,7 @@ def _mocked_route(method: str, path: str, calendar: str, staffing: str) -> bool:
 
 
 async def mock_config_middleware(request, call_next):
-    if request.method not in ("GET", "POST") or not available():
+    if request.method not in ("GET", "POST", "PUT") or not available():
         return await call_next(request)
     path = request.url.path.rstrip("/") or "/"
     calendar, staffing = modes()
@@ -39,6 +61,9 @@ async def mock_config_middleware(request, call_next):
     org_id = admin_organization(request.headers.get("authorization", ""))
     if org_id is None:
         return _json({"detail": "Brak dostępu"}, 401, "auth")
+
+    if path.startswith("/admin/lineups/"):
+        return await _lineups(request, path, org_id, calendar)
 
     if request.method == "POST":
         cancel = _CANCEL.fullmatch(path)
@@ -88,6 +113,34 @@ async def mock_config_middleware(request, call_next):
     if resource == "engagements" and staffing != "empty":
         body = body + invites_for(event_id)
     return _json(body, 200, f"staffing:{staffing}")
+
+
+async def _lineups(request, path: str, org_id: int, calendar: str) -> JSONResponse:
+    mode = f"calendar:{calendar}"
+    if path == _LINEUP_OVERVIEW:
+        return _json(mock_lineups.overview_body(org_id), 200, mode)
+    match = _LINEUP_EVENT.fullmatch(path)
+    event = mock_lineups.concert(org_id, int(match.group(1)))
+    if event is None:
+        return _json({"detail": "Nie znaleziono wydarzenia"}, 404, mode)
+    if not match.group(2):
+        return _json(mock_lineups.event_body(org_id, event), 200, mode)
+    section_id = int(match.group(2))
+    action = match.group(3) or ("members" if request.method == "PUT" else None)
+    if action is None:
+        body = mock_lineups.event_body(org_id, event)
+        body["sections"] = [row for row in body["sections"] if row["section_id"] == section_id]
+        return _json(body, 200, mode)
+    payload = None
+    if action in ("members", "return"):
+        try:
+            payload = await request.json()
+        except ValueError:
+            payload = None
+    try:
+        return _json(mock_lineups.change(org_id, event, section_id, action, payload), 200, mode)
+    except mock_lineups.MockLineupError as error:
+        return _json({"detail": error.detail}, error.status, mode)
 
 
 def _json(body, status: int, mode: str) -> JSONResponse:
