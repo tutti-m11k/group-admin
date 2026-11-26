@@ -22,7 +22,7 @@ def test_seed_sets_lineups_and_sheet_and_is_idempotent():
         lineups = db.query(LineupSection).filter(LineupSection.event_id == concert_id).all()
         assert len(lineups) == required
         statuses = {row.section.name: (row.status, len(row.members)) for row in lineups}
-        assert statuses["Skrzypce I"] == ("submitted", 8)
+        assert statuses["Skrzypce I"] == ("published", 8)
         assert statuses["Wiolonczele"] == ("published", 4)
         assert statuses["Fagoty"] == ("approved", 2)
         assert statuses["Waltornie"] == ("draft", 0)

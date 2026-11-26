@@ -61,7 +61,7 @@ SECTIONS = [
 PERSONAS = [
     ("koncertmistrz", "Katarzyna", "Wilk", "Skrzypce I", "concertmaster", ["musician", "section_leader"], False, None),
     ("kierownik.wiolonczel", "Piotr", "Sikora", "Wiolonczele", "principal", ["musician", "section_leader"], False, None),
-    ("muzyk", "Ewa", "Baran", "Wiolonczele", "tutti", ["musician"], False, None),
+    ("muzyk", "Ewa", "Baran", "Skrzypce I", "tutti", ["musician"], False, None),
     ("dyrektor", "Tomasz", "Król", "Dyrekcja", None, ["director"], True, "owner"),
     ("dyrektor.artystyczny", "Magdalena", "Lis", "Dyrekcja", None, ["artistic_director"], True, "member"),
     ("inspektor", "Marcin", "Dudek", "Inspektorat", None, ["inspector"], True, "member"),
@@ -160,6 +160,13 @@ def _staff(db, organization, section, first, last, email, *, job_type, position,
         )
         db.add(staff)
         db.flush()
+    else:
+        # Persona może zmienić sekcję (np. muzyk@ → Skrzypce I) — dopnij kartotekę.
+        staff.section_id = section.id
+        staff.position_in_section = position
+        if instrument:
+            staff.main_instrument = instrument
+        staff.job_type = job_type
     existing = {row.role for row in staff.roles}
     for role in roles:
         if role not in existing:

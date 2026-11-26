@@ -6,6 +6,7 @@ wymagania nutowe. Idempotentne: rusza tylko puste szkice i dopisuje brakujące n
 
 from datetime import date, datetime, timezone
 
+from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from models import Event
@@ -13,10 +14,12 @@ from models.institution import StaffMember, StaffRole
 from models.lineups import LineupMember, LineupSection
 from models.programs import EventSheetRequirement
 
+GRAFIK_DEMO_SOURCE = "grafik_demo"
+
 POSITION_ORDER = {"concertmaster": 0, "assistant_concertmaster": 1, "principal": 2}
 # sekcja: (status składu, liczba osób w składzie)
 SCENARIO = {
-    "Skrzypce I": ("submitted", 8),
+    "Skrzypce I": ("published", 8),
     "Wiolonczele": ("published", 4),
     "Fagoty": ("approved", 2),
     "Waltornie": ("draft", 0),
@@ -24,7 +27,8 @@ SCENARIO = {
 SHEET_EVENTS = 2
 
 
-def _section_staff(db: Session, section_id: int) -> list[StaffMember]:
+def section_staff(db: Session, section_id: int) -> list[StaffMember]:
+    """Aktywni muzycy sekcji: concertmaster → … → tutti (stabilnie po id)."""
     rows = (
         db.query(StaffMember)
         .filter(StaffMember.section_id == section_id, StaffMember.status == "active")
@@ -32,6 +36,10 @@ def _section_staff(db: Session, section_id: int) -> list[StaffMember]:
         .all()
     )
     return sorted(rows, key=lambda staff: POSITION_ORDER.get(staff.position_in_section or "", 9))
+
+
+def _section_staff(db: Session, section_id: int) -> list[StaffMember]:
+    return section_staff(db, section_id)
 
 
 def _staff_with_role(db: Session, org_id: int, role: str, section_id: int | None = None):
@@ -54,6 +62,7 @@ def _concerts(db: Session, season) -> list[Event]:
             Event.parent_event_id.is_(None),
             Event.status == "scheduled",
             Event.event_date >= date.today(),
+            or_(Event.external_source.is_(None), Event.external_source != GRAFIK_DEMO_SOURCE),
         )
         .order_by(Event.event_date, Event.start_time, Event.id)
         .distinct()
@@ -67,19 +76,29 @@ def _apply_scenario(db: Session, event: Event, inspector) -> int:
     changed = 0
     for lineup in db.query(LineupSection).filter(LineupSection.event_id == event.id).all():
         status, filled = SCENARIO.get(lineup.section.name, ("draft", 0))
-        if status == "draft" or lineup.status != "draft" or lineup.members:
+        if status == "draft":
+            continue
+        desired = _section_staff(db, lineup.section_id)[:filled]
+        desired_ids = [staff.id for staff in desired]
+        current_ids = [member.staff_id for member in sorted(lineup.members, key=lambda row: row.seat or 0)]
+        needs_fill = current_ids != desired_ids
+        needs_status = lineup.status != status
+        if not needs_fill and not needs_status:
             continue
         leader = _staff_with_role(db, event.organization_id, "section_leader", lineup.section_id)
-        for seat, staff in enumerate(_section_staff(db, lineup.section_id)[:filled], start=1):
-            db.add(LineupMember(lineup_section_id=lineup.id, staff_id=staff.id, seat=seat))
+        if needs_fill:
+            lineup.members.clear()
+            db.flush()
+            for seat, staff in enumerate(desired, start=1):
+                db.add(LineupMember(lineup_section_id=lineup.id, staff_id=staff.id, seat=seat))
         lineup.status = status
-        lineup.submitted_by_staff_id = leader.id if leader else None
-        lineup.submitted_at = now
+        lineup.submitted_by_staff_id = leader.id if leader else lineup.submitted_by_staff_id
+        lineup.submitted_at = lineup.submitted_at or now
         if status in ("approved", "published"):
-            lineup.approved_by_staff_id = inspector.id if inspector else None
-            lineup.approved_at = now
+            lineup.approved_by_staff_id = inspector.id if inspector else lineup.approved_by_staff_id
+            lineup.approved_at = lineup.approved_at or now
         if status == "published":
-            lineup.published_at = now
+            lineup.published_at = lineup.published_at or now
         changed += 1
     return changed
 

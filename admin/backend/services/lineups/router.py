@@ -1,4 +1,6 @@
-from fastapi import APIRouter, Depends, HTTPException
+from datetime import date
+
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from database import get_db
@@ -8,11 +10,12 @@ from services.institution.api import current_staff
 from services.programs.logic import get_event_for_admin
 from utils.security import get_current_admin
 
-from . import logic
+from . import logic, schedule
 from .schemas import LineupMembersIn, LineupReturnIn
 
 admin_router = APIRouter(prefix="/admin/lineups", tags=["Lineups"])
 user_router = APIRouter(prefix="/users/lineups", tags=["Lineups"])
+schedule_router = APIRouter(prefix="/users/schedule", tags=["Schedule"])
 
 
 def _admin_context(db: Session, admin, event_id: int):
@@ -138,3 +141,23 @@ def submit_my_section(
     event, actor = _user_context(db, staff, event_id)
     logic.submit(db, event, section_id, actor)
     return _section_out(db, event, actor, section_id)
+
+
+# --- Grafik muzyka (gra vs reszta orkiestry) -----------------------------------------------------
+
+
+@schedule_router.get("")
+def list_my_schedule(
+    from_: date = Query(alias="from"),
+    to: date = Query(...),
+    db: Session = Depends(get_db),
+    staff: StaffMember = Depends(current_staff),
+):
+    return {"items": schedule.list_schedule(db, staff, from_, to)}
+
+
+@schedule_router.get("/{event_id}")
+def get_my_schedule_event(
+    event_id: int, db: Session = Depends(get_db), staff: StaffMember = Depends(current_staff)
+):
+    return schedule.get_schedule_event(db, staff, event_id)
